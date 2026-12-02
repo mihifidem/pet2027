@@ -1,0 +1,20 @@
+{% extends "forum/base.html" %}
+
+{% block contenido %}
+
+<h1>Foro</h1>
+{% if perms.forum.change_reportemensaje %}
+<a href="{% url 'forum:cola' %}">Moderación</a>
+{% endif %}
+
+{% for c in categorias %}
+<h2>{{ c }}</h2><a href="{% url 'forum:abrir' c.pk %}">Abrir hilo</a>
+{% for h in c.hilos.all %}
+<p><a href="{% url 'forum:detalle' h.pk %}">{{ h }}</a>
+</p>
+{% endfor %}
+
+{% endfor %}
+
+{% endblock %}
+

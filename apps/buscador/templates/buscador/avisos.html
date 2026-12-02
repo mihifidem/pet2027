@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+
+<h1>Mis búsquedas</h1>
+{% for b in busquedas %}
+<p>{{ b.nombre }}</p>
+{% endfor %}
+<h2>Avisos</h2>
+{% for a in avisos %}
+<p>{{ a.busqueda_guardada.nombre }} · {{ a.animal }}</p>
+{% empty %}
+Todavía no hay avisos.
+{% endfor %}
+
+{% endblock %}
+

@@ -30,6 +30,18 @@ ALLOWED_HOSTS = []
 
 # Application definition
 
+APPS_PET = [
+    "core",
+    "protectora",
+    "buscador",
+    "adopciones",
+    "petadvisor",
+    "idoneo",
+    "comunidad",
+    "forum",
+    "auditoria",
+]
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -42,9 +54,12 @@ INSTALLED_APPS = [
     "apps.inventario.apps.InventarioConfig",
     "apps.adopciones.apps.AdopcionesConfig",
     "apps.protectora.apps.ProtectoraConfig",
+    "apps.buscador.apps.BuscadorConfig",
     "apps.auditoria.apps.AuditoriaConfig",
     "apps.idoneo.apps.IdoneoConfig",
-    "apps.petadvisor.apps.PetadvisorConfig"
+    "apps.petadvisor.apps.PetadvisorConfig",
+    "apps.comunidad.apps.ComunidadConfig",
+    "apps.forum.apps.ForumConfig",
  
 ]
 
@@ -64,7 +79,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'core' / 'templates' / 'core'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -125,6 +140,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 
 # Email

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><title>{% block titulo %}Cuentas PET{% endblock %}</title></head>
+<body>
+<nav><a href="/">Inicio PET</a>
+{% if user.is_authenticated %}
+  {{ user.get_username }}
+  {% include "accounts/logout.html" %}
+{% else %}
+  <a href="{% url 'accounts:login' %}">Entrar</a>
+  <a href="{% url 'accounts:register' %}">Registrarse</a>
+{% endif %}
+</nav>
+<main>{% block contenido %}{% endblock %}</main>
+</body></html>

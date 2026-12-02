@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Proyecto PET</h1>
+<ul>
+<li><a href="{% url 'protectora:inicio' %}">Panel de protectoras</a>
+</li>
+<li><a href="{% url 'buscador:inicio' %}">Buscar animales</a>
+</li>
+<li><a href="{% url 'adopciones:inicio' %}">Mis solicitudes y expedientes</a>
+</li>
+{% if "acogidas" in apps_pet %}
+<li><a href="{% url 'acogidas:inicio' %}">Familias de acogida</a>
+</li>
+{% endif %}
+{% if "voluntariado" in apps_pet %}
+<li><a href="{% url 'voluntariado:inicio' %}">Turnos de voluntariado</a>
+</li>
+{% endif %}
+<li><a href="{% url 'petadvisor:inicio' %}">PetAdvisor</a>
+</li>
+{% if "paseadores" in apps_pet %}
+<li><a href="{% url 'paseadores:inicio' %}">Presupuestos de paseo</a>
+</li>
+{% endif %}
+<li><a href="{% url 'idoneidad:inicio' %}">Evaluación de idoneidad</a>
+</li>
+<li><a href="{% url 'comunidad:inicio' %}">Blog</a>
+</li>
+<li><a href="{% url 'forum:inicio' %}">Foro</a>
+</li>
+{% if "reviews" in apps_pet %}
+<li><a href="{% url 'reviews:inicio' %}">Opiniones sobre PET</a>
+</li>
+{% endif %}
+</ul>
+{% endblock %}

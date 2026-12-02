@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+
+<h1>Animales disponibles</h1>
+<form method="get">{{ form.as_p }}<button>Buscar</button>
+</form>
+{% for a in pagina %}
+<p><a href="{% url 'protectora:detalle' a.pk %}">{{ a }}</a>
+</p>
+{% empty %}
+Sin resultados.
+{% endfor %}
+
+{% if pagina.has_next %}
+<a href="?{{ query }}&amp;page={{ pagina.next_page_number }}">Siguiente</a>
+{% endif %}
+<form method="post" action="{% url 'buscador:guardar' %}">{% csrf_token %}
+{% for campo in form %}
+{{ campo.as_hidden }}
+{% endfor %}
+<label>Nombre de esta búsqueda <input name="nombre" required maxlength="120">
+</label>
+<button>Guardar filtros aplicados</button>
+</form><a href="{% url 'buscador:avisos' %}">Mis búsquedas y avisos</a>
+
+{% endblock %}
+

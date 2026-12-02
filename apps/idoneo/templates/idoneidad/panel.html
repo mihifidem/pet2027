@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+
+<h1>Idoneidad</h1>
+{% for s in mias %}
+<p>{{ s }} · <a href="{% url 'idoneidad:cuestionario' s.pk %}">Mi cuestionario</a>
+</p>
+{% endfor %}
+<h2>Revisión de la protectora</h2>
+{% for s in gestion %}
+<h3>{{ s }}</h3><a href="{% url 'idoneidad:evaluar' s.pk %}">Registrar evaluación</a>
+<form method="post" action="{% url 'idoneidad:generar' s.pk %}">{% csrf_token %}<button>Generar informe de prueba</button>
+</form>
+{% for i in s.informes_idoneidad.all %}
+<p>{{ i.resultado_estructurado.origen }} · Horario: {{ i.resultado_estructurado.horario_declarado }} · Necesidades: {{ i.resultado_estructurado.necesidades_observadas }} · {{ i.resultado_estructurado.pregunta }}</p>
+{% endfor %}
+
+{% endfor %}
+
+{% endblock %}
+

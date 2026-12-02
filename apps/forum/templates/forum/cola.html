@@ -1,0 +1,17 @@
+{% extends "forum/base.html" %}
+
+{% block contenido %}
+
+<h1>Reportes pendientes</h1>
+{% for r in reportes %}
+<p>{{ r.mensaje.contenido }} · Motivo: {{ r.motivo }}</p>
+<form method="post" action="{% url 'forum:resolver' r.pk %}">{% csrf_token %}<button name="accion" value="ocultar">Ocultar mensaje</button>
+<button name="accion" value="cerrar">Cerrar hilo</button>
+<button name="accion" value="descartar">Descartar</button>
+</form>
+{% empty %}
+Sin reportes pendientes.
+{% endfor %}
+
+{% endblock %}
+

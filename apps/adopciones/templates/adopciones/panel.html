@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+
+<h1>Mis solicitudes</h1>
+{% for s in mias %}
+<p>{{ s }} · {{ s.mensaje }} · <a href="{% url 'idoneidad:cuestionario' s.pk %}">Cuestionario</a>
+</p>
+{% if s.estado == 'pendiente' or s.estado == 'en_revision' %}
+<form method="post" action="{% url 'adopciones:cambiar' s.pk 'retirada' %}">{% csrf_token %}<button>Retirar</button>
+</form>
+{% endif %}
+
+{% endfor %}
+<h2>Expedientes de mi protectora</h2>
+{% for s in gestion %}
+<p>{{ s }} · {{ s.mensaje }}</p><a href="{% url 'idoneidad:evaluar' s.pk %}">Evaluar comportamiento</a>
+
+{% if s.estado == 'pendiente' %}
+<form method="post" action="{% url 'adopciones:cambiar' s.pk 'en_revision' %}">{% csrf_token %}<button>en_revision</button>
+</form>
+{% endif %}
+
+{% if s.estado == 'en_revision' %}
+<form method="post" action="{% url 'adopciones:cambiar' s.pk 'aprobada' %}">{% csrf_token %}<button>aprobada</button>
+</form>
+{% endif %}
+
+{% if s.estado == 'en_revision' %}
+<form method="post" action="{% url 'adopciones:cambiar' s.pk 'rechazada' %}">{% csrf_token %}<button>rechazada</button>
+</form>
+{% endif %}
+
+{% if s.estado == 'aprobada' and not s.adopcion_formalizada %}
+<form method="post" action="{% url 'adopciones:formalizar' s.pk %}">{% csrf_token %}<button>Formalizar</button>
+</form>
+{% endif %}
+
+{% endfor %}
+
+{% endblock %}
+

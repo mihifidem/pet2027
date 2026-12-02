@@ -1,0 +1,17 @@
+{% extends "comunidad/base.html" %}
+
+{% block contenido %}
+
+<h1>{{ articulo.titulo }}</h1>
+<p>{{ articulo.resumen }}</p>{{ articulo.contenido|linebreaks }}
+{% if articulo.imagen %}
+<img src="{{ articulo.imagen.url }}" alt="">
+{% endif %}
+
+{% if perms.comunidad.publicar_articulo %}
+<form method="post" action="{% url 'comunidad:archivar' articulo.pk %}">{% csrf_token %}<button>Archivar</button>
+</form>
+{% endif %}
+
+{% endblock %}
+

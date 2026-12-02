@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Miembros de {{ centro }}</h1>
+<p>Responsables y colaboradores pueden gestionar los datos de esta protectora desde el panel, sin acceso al administrador.</p>
+<ul>
+{% for miembro in miembros %}
+<li>{{ miembro.usuario.username }} · {{ miembro.get_rol_display }}
+<a href="{% url 'protectora:editar_miembro' miembro.pk %}">Editar rol</a>
+<form method="post" action="{% url 'protectora:eliminar_miembro' miembro.pk %}" onsubmit="return confirm('¿Retirar la pertenencia de esta cuenta a la protectora?')">{% csrf_token %}<button>Eliminar miembro</button></form>
+</li>
+{% endfor %}
+</ul>
+<h2>Añadir una cuenta existente</h2>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Añadir miembro</button></form>
+<p><a href="{% url 'protectora:inicio' %}">Volver al panel</a></p>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+
+<h1>{{ s }}</h1>
+<p>{{ s.descripcion }} · {{ s.contacto_publico }}</p>
+{% if s.anuncio_paseo %}
+<a href="{% url 'paseadores:pedir' s.anuncio_paseo.pk %}">Ver anuncio y pedir presupuesto</a>
+{% endif %}
+<form method="post" action="{% url 'petadvisor:guardar' s.pk %}">{% csrf_token %}<button>Guardar favorito</button>
+</form><a href="{% url 'petadvisor:valorar' s.pk %}">Valorar</a>
+{% for v in s.valoraciones.all %}
+<p>{{ v.puntuacion }}/5 · {{ v.comentario }}</p>
+{% endfor %}
+
+{% endblock %}
+

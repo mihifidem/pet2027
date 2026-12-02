@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Foro PET</title></head>
+<body><nav><a href="{% url 'forum:inicio' %}">Foro PET</a>
+{% if user.is_authenticated %} · {{ user.get_username }}{% endif %}</nav>
+<main>{% block contenido %}{% endblock %}</main></body></html>

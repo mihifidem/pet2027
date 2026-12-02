@@ -1,0 +1,4 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Auditoría PET</title>
+<h1>Actividad del admin</h1><ul>{% for e in pagina %}<li>{{ e.action_time }} · {{ e.user }} · {{ e.get_action_flag_display }} · {{ e.content_type }} · {{ e.object_repr }}</li>{% empty %}<li>Todavía no hay operaciones registradas.</li>{% endfor %}</ul>
+{% if pagina.has_previous %}<a href="?page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+{% if pagina.has_next %}<a href="?page={{ pagina.next_page_number }}">Siguiente</a>{% endif %}</html>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+
+<h1>Mis favoritos</h1>
+{% for f in filas %}
+<p><a href="{% url 'petadvisor:detalle' f.servicio_id %}">{{ f.servicio }}</a>
+</p>
+{% empty %}
+Todavía no tienes favoritos.
+{% endfor %}
+
+{% endblock %}
+

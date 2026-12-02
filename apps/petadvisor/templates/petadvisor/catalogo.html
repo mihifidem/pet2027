@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+
+<h1>PetAdvisor</h1>
+<form>
+<label>Municipio <input name="municipio" value="{{ request.GET.municipio }}">
+</label>
+<label>Provincia <input name="provincia" value="{{ request.GET.provincia }}">
+</label>
+<select name="categoria__slug">
+<option value="">Todas las categorías</option>
+{% for c in categorias %}
+<option value="{{ c.slug }}">{{ c }}</option>
+{% endfor %}
+</select>
+<button>Buscar</button>
+</form>
+{% for s in servicios %}
+<p><a href="{% url 'petadvisor:detalle' s.pk %}">{{ s }}</a>
+</p>
+{% empty %}
+Sin resultados.
+{% endfor %}
+<p><a href="{% url 'petadvisor:editar' %}">Crear servicio</a> · <a href="{% url 'petadvisor:favoritos' %}">Mis favoritos</a>
+</p>
+{% for s in propios %}
+<a href="{% url 'petadvisor:editar' s.pk %}">Editar {{ s }}</a>
+{% endfor %}
+
+{% endblock %}
+

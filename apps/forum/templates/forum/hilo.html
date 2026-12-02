@@ -1,0 +1,20 @@
+{% extends "forum/base.html" %}
+
+{% block contenido %}
+
+<h1>{{ h.titulo }}</h1>
+<p>{{ h.estado }}</p>
+{% for m in mensajes %}
+<p>{{ m.autor }} · {{ m.contenido }} <a href="{% url 'forum:reportar' m.pk %}">Reportar</a>
+{% if user == m.autor and h.estado == 'abierto' %}
+ · <a href="{% url 'forum:editar' m.pk %}">Editar</a>
+{% endif %}
+</p>
+{% endfor %}
+
+{% if h.estado == 'abierto' %}
+<a href="{% url 'forum:responder' h.pk %}">Responder</a>
+{% endif %}
+
+{% endblock %}
+

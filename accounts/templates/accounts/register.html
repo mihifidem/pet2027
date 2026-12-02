@@ -1,0 +1,10 @@
+{% extends "accounts/base.html" %}
+{% block titulo %}Crear cuenta en PET{% endblock %}
+{% block contenido %}
+<h1>Crear cuenta</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Registrarme</button>
+</form>
+{% endblock %}

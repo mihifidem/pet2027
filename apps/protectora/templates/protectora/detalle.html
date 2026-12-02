@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+
+<h1>{{ animal.nombre }}</h1>
+<p>{{ animal.descripcion }} · {{ animal.get_estado_disponibilidad_display }}</p>
+{% for foto in animal.fotos.all %}
+<img src="{{ foto.imagen.url }}" alt="{{ foto.texto_alternativo }}">
+{% endfor %}
+
+{% if animal.estado_disponibilidad == 'disponible' %}
+<a href="{% url 'adopciones:solicitar' animal.pk %}">Solicitar adopción</a>
+{% endif %}
+
+{% endblock %}
+

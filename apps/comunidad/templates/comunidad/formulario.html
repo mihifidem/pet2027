@@ -1,0 +1,7 @@
+{% extends "comunidad/base.html" %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button>Guardar</button>
+</form>
+{% endblock %}
+

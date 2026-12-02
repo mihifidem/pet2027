@@ -1,0 +1,32 @@
+{% extends "comunidad/base.html" %}
+
+{% block contenido %}
+
+<h1>Guau Guau Miau Miau</h1>
+{% for c in categorias %}
+<a href="?categoria={{ c.slug }}">{{ c }}</a> 
+{% endfor %}
+
+{% for a in publicados %}
+<p><a href="{% url 'comunidad:detalle' a.slug %}">{{ a.titulo }}</a>
+</p>
+{% endfor %}
+
+{% if perms.comunidad.add_articulo %}
+<a href="{% url 'comunidad:editar' %}">Nuevo borrador</a>
+{% endif %}
+
+{% for a in propios %}
+<p><a href="{% url 'comunidad:editar' a.pk %}">Editar {{ a.titulo }}</a>
+</p>
+{% endfor %}
+
+{% for a in pendientes %}
+<h2>{{ a.titulo }}</h2>
+<p>{{ a.contenido }}</p>
+<form method="post" action="{% url 'comunidad:publicar' a.pk %}">{% csrf_token %}<button>Publicar</button>
+</form>
+{% endfor %}
+
+{% endblock %}
+
