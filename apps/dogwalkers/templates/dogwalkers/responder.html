@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Responder presupuesto #{{ solicitud.pk }}</h1>
+<p>{{ solicitud.anuncio.servicio.nombre }} · Cliente: {{ solicitud.cliente.username }}</p>
+<p>{{ solicitud.zona }} · {{ solicitud.horario_pedido|linebreaksbr }}</p>
+<p>{{ solicitud.duracion_minutos }} minutos · {{ solicitud.numero_animales }} animales</p>
+<p>{{ solicitud.mensaje|linebreaksbr }}</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Enviar precio y disponibilidad</button></form>
+{% endblock %}

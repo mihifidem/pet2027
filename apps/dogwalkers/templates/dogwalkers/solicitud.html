@@ -1,0 +1,7 @@
+<p>Zona: {{ solicitud.zona }} · {{ solicitud.horario_pedido|linebreaksbr }}</p>
+<p>{{ solicitud.duracion_minutos }} minutos · {{ solicitud.numero_animales }} animales</p>
+<p>{{ solicitud.mensaje|linebreaksbr }}</p>
+{% if solicitud.estado != "pendiente" %}
+<p>Precio total: {{ solicitud.importe }} EUR</p>
+<p>Disponibilidad: {{ solicitud.disponibilidad_respuesta|linebreaksbr }}</p>
+{% endif %}

@@ -36,6 +36,7 @@ APPS_PET = [
     "buscador",
     "adopciones",
     "petadvisor",
+    "dogwalkers",
     "idoneo",
     "comunidad",
     "forum",
@@ -60,6 +61,7 @@ INSTALLED_APPS = [
     "apps.petadvisor.apps.PetadvisorConfig",
     "apps.comunidad.apps.ComunidadConfig",
     "apps.forum.apps.ForumConfig",
+    "apps.dogwalkers.apps.DogwalkersConfig",
  
 ]
 

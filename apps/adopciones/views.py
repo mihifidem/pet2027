@@ -3,20 +3,30 @@ from django.db import transaction
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-from apps.protectora.models import Animal
+from apps.protectora.models import Animal, Protectora
 
 from .forms import SolicitudAdopcionForm
 from .models import Adopcion, CambioEstadoSolicitud, SolicitudAdopcion
 
 
 @login_required
-def inicio(request):
+def inicio(request, entidad=None):
+    centro = None
+    solicitudes = SolicitudAdopcion.objects.select_related(
+        "animal", "animal__protectora", "solicitante"
+    )
+    if entidad is not None:
+        centro = get_object_or_404(
+            Protectora, pk=entidad, miembros__usuario=request.user
+        )
+        solicitudes = solicitudes.filter(animal__protectora=centro)
     return render(
         request,
         "adopciones/panel.html",
         {
-            "mias": SolicitudAdopcion.objects.filter(solicitante=request.user),
-            "gestion": SolicitudAdopcion.objects.filter(
+            "centro": centro,
+            "mias": solicitudes.filter(solicitante=request.user),
+            "gestion": solicitudes.filter(
                 animal__protectora__miembros__usuario=request.user
             ),
         },

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>{{ anuncio.servicio.nombre }}</h1>
+<h2>{{ anuncio.perfil.usuario.username }}</h2>
+<p>{{ anuncio.perfil.presentacion|linebreaksbr }}</p>
+<h3>Experiencia</h3>
+<p>{{ anuncio.perfil.experiencia|linebreaksbr }}</p>
+<p>{{ anuncio.servicio.descripcion|linebreaksbr }}</p>
+<p><strong>Zona:</strong> {{ anuncio.zona_cobertura }}</p>
+<p><strong>Horarios:</strong> {{ anuncio.disponibilidad|linebreaksbr }}</p>
+{% if anuncio.tarifa_orientativa != None %}
+<p>Tarifa orientativa: {{ anuncio.tarifa_orientativa }} EUR. El precio final se acuerda mediante presupuesto.</p>
+{% endif %}
+<p><a href="{% url 'petadvisor:detalle' anuncio.servicio_id %}">Ver servicio en PetAdvisor</a></p>
+{% if user.pk == anuncio.perfil.usuario_id %}
+<a href="{% url 'dogwalkers:anuncio' anuncio.pk %}">Editar mi anuncio</a>
+{% else %}
+<a href="{% url 'dogwalkers:pedir' anuncio.pk %}">Pedir presupuesto</a>
+{% if not user.is_authenticated %}<p>Necesitas iniciar sesión para enviar la solicitud.</p>{% endif %}
+{% endif %}
+{% endblock %}

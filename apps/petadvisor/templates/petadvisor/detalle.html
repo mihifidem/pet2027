@@ -4,8 +4,10 @@
 
 <h1>{{ s }}</h1>
 <p>{{ s.descripcion }} · {{ s.contacto_publico }}</p>
-{% if s.anuncio_paseo %}
-<a href="{% url 'paseadores:pedir' s.anuncio_paseo.pk %}">Ver anuncio y pedir presupuesto</a>
+{% if s.anuncio_paseo.activo and s.categoria.slug == "dog-walker" and s.anuncio_paseo.perfil.usuario_id == s.responsable_id %}
+<a href="{% url 'dogwalkers:detalle' s.anuncio_paseo.pk %}">Ver anuncio y pedir presupuesto</a>
+{% elif user.is_authenticated and user.pk == s.responsable_id and s.categoria.slug == "dog-walker" %}
+<a href="{% url 'dogwalkers:anuncio' %}">Crear anuncio de paseos</a>
 {% endif %}
 <form method="post" action="{% url 'petadvisor:guardar' s.pk %}">{% csrf_token %}<button>Guardar favorito</button>
 </form><a href="{% url 'petadvisor:valorar' s.pk %}">Valorar</a>

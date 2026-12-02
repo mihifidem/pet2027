@@ -2,7 +2,13 @@
 
 {% block contenido %}
 
+{% if centro %}
+<h1>Solicitudes de {{ centro }}</h1>
+<p><a href="{% url 'protectora:inicio' %}">Volver a mis protectoras</a></p>
+<h2>Mis solicitudes</h2>
+{% else %}
 <h1>Mis solicitudes</h1>
+{% endif %}
 {% for s in mias %}
 <p>{{ s }} · {{ s.mensaje }} · <a href="{% url 'idoneidad:cuestionario' s.pk %}">Cuestionario</a>
 </p>
@@ -36,6 +42,8 @@
 </form>
 {% endif %}
 
+{% empty %}
+<p>No hay solicitudes de adopción para gestionar.</p>
 {% endfor %}
 
 {% endblock %}

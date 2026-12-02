@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Mis presupuestos</h1>
+<p><a href="{% url 'dogwalkers:inicio' %}">Ver paseadores</a> ·
+<a href="{% url 'dogwalkers:perfil' %}">Mi perfil</a> ·
+<a href="{% url 'dogwalkers:anuncio' %}">Crear anuncio</a></p>
+<h2>Solicitudes enviadas</h2>
+{% for solicitud in enviadas %}
+<article>
+<h3>#{{ solicitud.pk }} · {{ solicitud.anuncio.servicio.nombre }}</h3>
+<p>Paseador: {{ solicitud.paseador.username }} · {{ solicitud.get_estado_display }}</p>
+{% include "dogwalkers/solicitud.html" %}
+{% if solicitud.estado == "respondida" %}
+<form method="post" action="{% url 'dogwalkers:decidir' solicitud.pk 'aceptada' %}">{% csrf_token %}<button>Aceptar presupuesto</button></form>
+<form method="post" action="{% url 'dogwalkers:decidir' solicitud.pk 'rechazada' %}">{% csrf_token %}<button>Rechazar presupuesto</button></form>
+{% endif %}
+</article>
+{% empty %}
+<p>No has enviado solicitudes de presupuesto.</p>
+{% endfor %}
+<h2>Solicitudes recibidas</h2>
+{% for solicitud in recibidas %}
+<article>
+<h3>#{{ solicitud.pk }} · {{ solicitud.anuncio.servicio.nombre }}</h3>
+<p>Cliente: {{ solicitud.cliente.username }} · {{ solicitud.get_estado_display }}</p>
+{% include "dogwalkers/solicitud.html" %}
+{% if solicitud.estado == "pendiente" %}
+<a href="{% url 'dogwalkers:responder' solicitud.pk %}">Responder con precio y disponibilidad</a>
+{% endif %}
+</article>
+{% empty %}
+<p>No has recibido solicitudes de presupuesto.</p>
+{% endfor %}
+<h2>Mis anuncios</h2>
+{% for anuncio in anuncios %}
+<p>{{ anuncio.servicio.nombre }} · {% if anuncio.activo %}Activo{% else %}Inactivo{% endif %} ·
+<a href="{% url 'dogwalkers:anuncio' anuncio.pk %}">Editar anuncio</a></p>
+{% empty %}
+<p>Aún no tienes anuncios. Primero crea tu perfil y un servicio de categoría Dog walker en
+<a href="{% url 'petadvisor:editar' %}">PetAdvisor</a>.</p>
+{% endfor %}
+{% endblock %}

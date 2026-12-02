@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Dogwalkers</h1>
+<details>
+<summary>Soy un DogWalker</summary>
+<p><a href="{% url 'dogwalkers:perfil' %}">Mi perfil de paseador</a> ·
+<a href="{% url 'dogwalkers:anuncio' %}">Crear anuncio</a> ·
+<a href="{% url 'dogwalkers:bandejas' %}">Mis presupuestos y anuncios</a></p>
+</details>
+{% for anuncio in anuncios %}
+<h2><a href="{% url 'dogwalkers:detalle' anuncio.pk %}">{{ anuncio.servicio.nombre }}</a></h2>
+<p>{{ anuncio.zona_cobertura }} · {{ anuncio.disponibilidad }}</p>
+{% empty %}
+<p>Todavía no hay anuncios publicados. Los paseadores deben vincular su anuncio a un servicio publicado en PetAdvisor.</p>
+{% endfor %}
+{% endblock %}

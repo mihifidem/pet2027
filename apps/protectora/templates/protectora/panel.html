@@ -6,7 +6,8 @@
 {% for centro in entidades %}
 <h2>{{ centro }}</h2><a href="{% url 'protectora:editar' centro.pk %}">Crear animal</a> ·
 <a href="{% url 'protectora:editar_protectora' centro.pk %}">Editar protectora</a> ·
-<a href="{% url 'protectora:miembros' centro.pk %}">Gestionar miembros</a>
+<a href="{% url 'protectora:miembros' centro.pk %}">Gestionar miembros</a> ·
+<a href="{% url 'adopciones:solicitudes_protectora' centro.pk %}">Solicitudes de adopción</a>
 {% for a in centro.animales.all %}
 <p>{{ a }} · {{ a.estado_publicacion }} · {{ a.estado_disponibilidad }} <a href="{% url 'protectora:editar' centro.pk a.pk %}">Editar</a> · <a href="{% url 'protectora:foto' a.pk %}">Añadir foto</a>
 </p>
