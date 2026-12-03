@@ -1,0 +1,12 @@
+{% extends "idoneo/base.html" %}
+
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+{% if informe %}{% include "idoneo/informe.html" %}{% endif %}
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">{{ boton }}</button>
+</form>
+<p><a href="{% url 'idoneidad:home' %}">Volver a Idóneo</a></p>
+{% endblock %}

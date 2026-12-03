@@ -4,8 +4,10 @@ from . import views
 
 app_name = "idoneidad"
 urlpatterns = [
-    path("", views.inicio, name="inicio"),
+    path("", views.home_app, name="inicio"),
+    path("", views.home_app, name="home"),
     path("<int:pk>/cuestionario/", views.cuestionario, name="cuestionario"),
     path("<int:pk>/evaluar/", views.evaluar, name="evaluar"),
     path("<int:pk>/generar/", views.generar, name="generar"),
+    path("informes/<int:pk>/revisar/", views.revisar, name="revisar"),
 ]

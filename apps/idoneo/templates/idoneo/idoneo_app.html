@@ -1,0 +1,57 @@
+{% extends "idoneo/base.html" %}
+
+{% block contenido %}
+<h1>Idóneo</h1>
+<p>Cuestionario, evaluación de comportamiento e informe de convivencia.</p>
+
+<h2>Mis solicitudes</h2>
+{% for solicitud in mias %}
+    <article>
+        <h3>Solicitud #{{ solicitud.pk }} · {{ solicitud.animal.nombre }}</h3>
+        <p>Estado de la solicitud: {{ solicitud.get_estado_display }}</p>
+        {% if solicitud.cuestionario_idoneidad %}
+            <p class="completo">Cuestionario completado.</p>
+        {% else %}
+            <p class="pendiente">Cuestionario pendiente.</p>
+        {% endif %}
+        <a href="{% url 'idoneidad:cuestionario' solicitud.pk %}">Completar o editar mi cuestionario</a>
+    </article>
+{% empty %}
+    <p>No tienes solicitudes de adopción. Necesitas una solicitud para rellenar el cuestionario.</p>
+{% endfor %}
+
+<h2>Revisión de la protectora</h2>
+{% for solicitud in gestion %}
+    <article>
+        <h3>Solicitud #{{ solicitud.pk }} · {{ solicitud.animal.nombre }}</h3>
+        <p>Adoptante: {{ solicitud.solicitante.username }} · Estado: {{ solicitud.get_estado_display }}</p>
+        {% if solicitud.cuestionario_idoneidad %}
+            <p class="completo">Cuestionario completado.</p>
+        {% else %}
+            <p class="pendiente">Falta el cuestionario del adoptante.</p>
+        {% endif %}
+        {% if solicitud.animal.evaluaciones_comportamiento.all %}
+            <p class="completo">Evaluación registrada. Se utilizará la más reciente.</p>
+        {% else %}
+            <p class="pendiente">Falta la evaluación del animal.</p>
+        {% endif %}
+        <a href="{% url 'idoneidad:evaluar' solicitud.pk %}">Registrar evaluación</a>
+        <form method="post" action="{% url 'idoneidad:generar' solicitud.pk %}">
+            {% csrf_token %}
+            <p><button type="submit">Generar informe de prueba</button></p>
+        </form>
+        <h4>Informes guardados</h4>
+        {% for informe in solicitud.informes_idoneidad.all %}
+            {% include "idoneo/informe.html" %}
+            {% if informe.estado == 'generado' %}
+                <p class="pendiente">Pendiente de revisión humana.</p>
+                <a href="{% url 'idoneidad:revisar' informe.pk %}">Revisar este informe</a>
+            {% endif %}
+        {% empty %}
+            <p class="pendiente">Todavía no hay informes.</p>
+        {% endfor %}
+    </article>
+{% empty %}
+    <p>No tienes solicitudes de una protectora que puedas gestionar.</p>
+{% endfor %}
+{% endblock %}
