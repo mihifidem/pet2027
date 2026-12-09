@@ -1,0 +1,27 @@
+<section>
+    <h4>Informe #{{ informe.pk }} · {{ informe.get_estado_display }}</h4>
+    <p>Generado el {{ informe.fecha_generacion|date:"d/m/Y H:i" }} · {{ informe.resultado_estructurado.origen }}</p>
+    <p><strong>Horario declarado:</strong> {{ informe.resultado_estructurado.horario_declarado }}</p>
+    <p><strong>Necesidades observadas:</strong> {{ informe.resultado_estructurado.necesidades_observadas }}</p>
+    <p>{{ informe.resultado_estructurado.pregunta }}</p>
+    <details>
+        <summary>Consultar las entradas utilizadas</summary>
+        <p>Cuestionario #{{ informe.cuestionario_id }} · Evaluación #{{ informe.evaluacion_id }}</p>
+        <h5>Copia del cuestionario</h5>
+        <dl>
+            {% for campo, valor in informe.snapshot_cuestionario.items %}
+                <dt>{{ campo|capfirst }}</dt><dd>{{ valor }}</dd>
+            {% endfor %}
+        </dl>
+        <h5>Copia de la evaluación</h5>
+        <dl>
+            {% for campo, valor in informe.snapshot_evaluacion.items %}
+                <dt>{{ campo|capfirst }}</dt><dd>{{ valor }}</dd>
+            {% endfor %}
+        </dl>
+    </details>
+    {% if informe.estado == 'revisado' %}
+        <p class="completo">Revisado por {{ informe.revisor.username }} el {{ informe.fecha_revision|date:"d/m/Y H:i" }}.</p>
+        <p>{{ informe.observaciones_revision|linebreaksbr }}</p>
+    {% endif %}
+</section>

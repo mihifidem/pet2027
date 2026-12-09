@@ -1,0 +1,146 @@
+Mi aplicación: Idóneo
+
+He integrado las novedades del repositorio en mi aplicación idoneo. Mantengo
+el usuario accounts.User y utilizo los modelos y la migración inicial que
+ahora comparte el equipo. La revisión humana se añade en una migración nueva,
+sin modificar las migraciones iniciales del remoto.
+
+Qué hace mi aplicación
+
+El adoptante completa vivienda, horarios, experiencia y convivencia para una
+solicitud concreta. La protectora registra manejo, convivencia y necesidades
+del animal. También puede indicar compatibilidad con niños y otros animales.
+Esos dos campos son opcionales para conservar el formulario compartido de
+tres respuestas; si no se envían, guardo Sin evaluar.
+
+Con las dos entradas genero un informe de prueba. El resumen recoge el horario,
+las necesidades y una pregunta para la revisión. El informe no aprueba ni
+rechaza la solicitud: esas acciones siguen perteneciendo a adopciones.
+
+Relaciones
+
+Adoptante -> SolicitudAdopcion -> Animal -> Protectora
+SolicitudAdopcion -> un CuestionarioAdoptante
+Animal -> varias EvaluacionComportamiento
+SolicitudAdopcion -> varios InformeIdoneidad
+InformeIdoneidad -> cuestionario y evaluación utilizados
+InformeIdoneidad -> revisor, fecha y observaciones de la revisión
+
+He conservado del remoto los campos respuestas, observaciones, fecha,
+snapshot_cuestionario, snapshot_evaluacion, resultado_estructurado y
+fecha_generacion. Las copias del informe conservan los valores originales
+aunque después cambien el cuestionario o la evaluación.
+
+Las referencias del informe al cuestionario y a la evaluación usan PROTECT:
+si intento borrar una entrada utilizada, Django impide borrarla. La relación
+de la solicitud y el animal conserva el comportamiento del modelo compartido.
+
+Permisos y datos del formulario
+
+En cuestionario busco la solicitud con solicitante=request.user.
+En evaluar y generar la filtro por
+animal__protectora__miembros__usuario=request.user.
+En revisar aplico ese filtro a la solicitud del informe.
+Una cuenta ajena recibe 404 y no modifica los datos.
+
+El navegador envía las respuestas y observaciones. Yo asigno en la vista
+la solicitud, el animal, el evaluador y el revisor. No acepto que el navegador
+cambie esos identificadores.
+
+GET muestra el panel o el formulario. POST valida y guarda. Después de guardar
+redirijo al panel. Ante errores muestro el formulario con sus datos y errores.
+Generar solo admite POST. Todos los formularios llevan CSRF.
+
+Rutas
+
+La carpeta sigue siendo apps/idoneo y la entrada es /idoneo/.
+Mantengo el espacio de nombres idoneidad que ya utiliza la portada del equipo.
+
+/idoneo/ -> home_app -> idoneo/idoneo_app.html
+Nombres: idoneidad:inicio e idoneidad:home, sin argumentos.
+
+/idoneo/<pk>/cuestionario/ -> cuestionario -> idoneo/formulario.html
+Nombre: idoneidad:cuestionario. pk identifica la solicitud.
+
+/idoneo/<pk>/evaluar/ -> evaluar -> idoneo/formulario.html
+Nombre: idoneidad:evaluar. pk identifica la solicitud.
+
+/idoneo/<pk>/generar/ -> generar -> redirección al panel
+Nombre: idoneidad:generar. pk identifica la solicitud. Solo POST.
+
+/idoneo/informes/<pk>/revisar/ -> revisar -> idoneo/formulario.html
+Nombre: idoneidad:revisar. Aquí pk identifica el informe.
+
+En el admin puedo consultar cuestionarios, evaluaciones e informes. Los
+informes son de consulta; se generan y revisan desde la aplicación.
+
+Prueba para enseñar en clase
+
+1. Como protectora intento generar sin entradas: recibo 400 y no hay informe.
+2. Como adoptante completo mi cuestionario.
+3. Como protectora registro la evaluación y genero el informe.
+4. Cambio el horario del cuestionario con la cuenta del adoptante.
+5. Como protectora consulto las copias del informe: conservan el horario anterior.
+6. Reviso el informe, escribo las observaciones y marco la confirmación.
+   Se guardan mi usuario y la fecha; la solicitud conserva su estado.
+7. Entro con otra protectora y compruebo que no aparecen esos datos.
+
+Cada generación crea otro informe y conserva los anteriores. Editar el
+cuestionario actualiza el mismo cuestionario. Repetir una revisión guardada
+devuelve 400 y no sobrescribe al revisor ni sus observaciones.
+
+Ahora también he probado la integración con las vistas reales de adopciones:
+creo una solicitud, completo las dos entradas, genero el informe y después
+tramito y formalizo la adopción desde su propia aplicación.
+
+Datos de prueba y arranque
+
+Desde la carpeta proyecto_pet2 puedo ejecutar:
+
+  .\.venv\Scripts\python.exe pet2027\manage.py migrate
+  .\.venv\Scripts\python.exe pet2027\manage.py datos_idoneo
+  .\.venv\Scripts\python.exe pet2027\manage.py test apps.idoneo apps.adopciones apps.protectora core.test_templates
+  .\.venv\Scripts\python.exe pet2027\manage.py runserver
+
+Entrada: http://127.0.0.1:8000/idoneo/
+Al entrar desde esa ruta, el acceso conserva el destino del panel.
+
+Las cuentas nuevas de prueba tienen la contraseña Aula-PET-16:
+  idoneo_adoptante: rellena y actualiza su cuestionario.
+  idoneo_centro: evalúa a Luna, genera el informe y lo revisa.
+  idoneo_otrocentro: comprueba que otra protectora no ve esos datos.
+
+El comando crea una solicitud ficticia para Luna de prueba. Puedo repetirlo
+sin perder las respuestas ni cambiar contraseñas de cuentas existentes.
+Uso perfiles de navegador distintos o cierro sesión para cambiar de actor.
+
+Corrección que puedo explicar
+
+He adaptado mi trabajo a la estructura compartida en lugar de sobrescribir
+las migraciones iniciales. Mantengo las dos copias JSON del remoto y añado
+la revisión humana y las compatibilidades con la migración
+0002_revision_humana_compatibilidad.
+
+Si me preguntan qué vio el generador cuando la familia cambió el cuestionario,
+muestro snapshot_cuestionario y snapshot_evaluacion del informe. Sus referencias
+identifican las entradas y las copias conservan sus valores al generar.
+
+Prompt inicial conservado
+
+«haz como dice la guía referente a mi aplicación que es idoneo, pero hazlo
+como si fuera yo el que hace la programación»
+
+El generador es determinista y usa datos ficticios. La conexión con un proveedor
+de IA queda para la segunda fase que indica la guía.
+
+Comprobaciones y problemas previos del proyecto compartido
+
+Pasan las 25 pruebas de idoneo, adopciones, protectoras y plantillas compartidas.
+Entre ellas están la revisión, las copias históricas, los permisos, CSRF,
+los formularios inválidos, los datos de prueba y la migración con informes
+existentes, tanto al aplicarla como al revertirla.
+
+La suite general del remoto ya presentaba tres errores antes de integrar mi
+app: core/tests.py importa acogidas, que no está instalada, y dos pruebas de
+accounts utilizan un espacio de nombres que no está conectado en sus rutas.
+Esos errores son anteriores a los cambios de idoneo.

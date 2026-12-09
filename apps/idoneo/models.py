@@ -1,6 +1,8 @@
 from django.conf import settings
 from django.db import models
 
+from apps.protectora.models import Animal
+
 
 class CuestionarioAdoptante(models.Model):
     solicitud = models.OneToOneField(
@@ -29,6 +31,16 @@ class EvaluacionComportamiento(models.Model):
     )
     fecha = models.DateTimeField(auto_now_add=True)
     observaciones = models.JSONField(default=dict)
+    compatibilidad_ninos = models.CharField(
+        max_length=20,
+        choices=Animal.Compatibilidad.choices,
+        default=Animal.Compatibilidad.SIN_EVALUAR,
+    )
+    compatibilidad_animales = models.CharField(
+        max_length=20,
+        choices=Animal.Compatibilidad.choices,
+        default=Animal.Compatibilidad.SIN_EVALUAR,
+    )
 
     def __str__(self):
         return f"Evaluación comportamiento {self.animal} ({self.fecha:%Y-%m-%d})"
@@ -59,6 +71,15 @@ class InformeIdoneidad(models.Model):
         max_length=25, choices=EstadoInforme.choices, default=EstadoInforme.BORRADOR
     )
     fecha_generacion = models.DateTimeField(auto_now_add=True)
+    revisor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="informes_idoneidad_revisados",
+    )
+    fecha_revision = models.DateTimeField(null=True, blank=True)
+    observaciones_revision = models.TextField(blank=True)
 
     def __str__(self):
         return f"Informe idoneidad #{self.pk} - Solicitud #{self.solicitud_id}"
