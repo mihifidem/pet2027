@@ -7,7 +7,7 @@ from .views import LoginPETView, perfil, registro
 
 urlpatterns = [
     path(
-        "",
+        "home/",
         TemplateView.as_view(
             template_name="portada.html",
             extra_context={"apps_pet": settings.APPS_PET},
@@ -16,6 +16,7 @@ urlpatterns = [
     ),
     path("accounts/login/", LoginPETView.as_view(), name="login"),
     path("accounts/", include("django.contrib.auth.urls")),
+    path("", include("apps.buscador.urls", namespace="buscador_raiz")),
     path("accounts/perfil/", perfil, name="perfil"),
     path("registro/", registro, name="registro"),
 ]

@@ -20,13 +20,6 @@ ENV/
 .env.*
 !.env.example
 
-# Django
-db.sqlite3
-db.sqlite3-journal
-db.sqlite3-wal
-db.sqlite3-shm
-media/
-staticfiles/
 
 # Test and coverage artifacts
 .coverage

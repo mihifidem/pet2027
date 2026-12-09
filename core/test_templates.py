@@ -1,11 +1,20 @@
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
-from django.urls import reverse
+from django.urls import resolve, reverse
 
 from apps.forum.models import CategoriaForo, Hilo
 
 
 class PlantillasCompartidasTests(SimpleTestCase):
+    def test_buscador_en_raiz_conserva_rutas_con_prefijo(self):
+        for nombre, sufijo in (("inicio", ""), ("mapa", "mapa/")):
+            with self.subTest(nombre=nombre):
+                ruta = reverse(f"buscador:{nombre}")
+                ruta_raiz = reverse(f"buscador_raiz:{nombre}")
+                self.assertEqual(ruta, f"/buscador/{sufijo}")
+                self.assertEqual(ruta_raiz, f"/{sufijo}")
+                self.assertEqual(resolve(ruta_raiz).func, resolve(ruta).func)
+
     def test_portada_muestra_enlaces_disponibles(self):
         respuesta = self.client.get(reverse("portada"))
         self.assertContains(respuesta, "Proyecto PET")
