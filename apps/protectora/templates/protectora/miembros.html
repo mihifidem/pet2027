@@ -1,16 +1,27 @@
 {% extends "base.html" %}
 {% block contenido %}
-<h1>Miembros de {{ centro }}</h1>
-<p>Responsables y colaboradores pueden gestionar los datos de esta protectora desde el panel, sin acceso al administrador.</p>
-<ul>
-{% for miembro in miembros %}
-<li>{{ miembro.usuario.username }} · {{ miembro.get_rol_display }}
-<a href="{% url 'protectora:editar_miembro' miembro.pk %}">Editar rol</a>
-<form method="post" action="{% url 'protectora:eliminar_miembro' miembro.pk %}" onsubmit="return confirm('¿Retirar la pertenencia de esta cuenta a la protectora?')">{% csrf_token %}<button>Eliminar miembro</button></form>
-</li>
-{% endfor %}
-</ul>
-<h2>Añadir una cuenta existente</h2>
-<form method="post">{% csrf_token %}{{ form.as_p }}<button>Añadir miembro</button></form>
-<p><a href="{% url 'protectora:inicio' %}">Volver al panel</a></p>
+<header class="page-heading">
+    <p class="eyebrow">Gestión de protectoras</p>
+    <h1>Miembros de {{ centro }}</h1>
+    <p class="intro">Responsables y colaboradores pueden gestionar los datos de esta protectora desde el panel, sin acceso al administrador.</p>
+</header>
+<div class="card-list">
+    {% for miembro in miembros %}
+        <article class="card">
+            <h2>{{ miembro.usuario.username }}</h2>
+            <span class="status">{{ miembro.get_rol_display }}</span>
+            <div class="card-actions">
+                <a class="button button-secondary" href="{% url 'protectora:editar_miembro' miembro.pk %}">Editar rol</a>
+                <form method="post" action="{% url 'protectora:eliminar_miembro' miembro.pk %}" onsubmit="return confirm('¿Retirar la pertenencia de esta cuenta a la protectora?')">{% csrf_token %}<button class="button-danger">Eliminar miembro</button></form>
+            </div>
+        </article>
+    {% empty %}
+        <p class="empty-state">Esta protectora todavía no tiene miembros.</p>
+    {% endfor %}
+</div>
+<section class="card">
+    <h2>Añadir una cuenta existente</h2>
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button>Añadir miembro</button></form>
+</section>
+<div class="card-actions"><a class="button button-secondary" href="{% url 'protectora:inicio' %}">Volver al panel</a></div>
 {% endblock %}

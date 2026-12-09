@@ -1,16 +1,24 @@
 {% extends "base.html" %}
 
 {% block contenido %}
-
-<h1>{{ animal.nombre }}</h1>
-<p>{{ animal.descripcion }} · {{ animal.get_estado_disponibilidad_display }}</p>
-{% for foto in animal.fotos.all %}
-<img src="{{ foto.imagen.url }}" alt="{{ foto.texto_alternativo }}">
-{% endfor %}
-
-{% if animal.estado_disponibilidad == 'disponible' %}
-<a href="{% url 'adopciones:solicitar' animal.pk %}">Solicitar adopción</a>
-{% endif %}
-
+<header class="page-heading">
+    <p class="eyebrow">Ficha del animal</p>
+    <h1>{{ animal.nombre }}</h1>
+    <div class="animal-facts">
+        <span>Especie: <strong>{{ animal.get_especie_display }}</strong></span>
+        <span>Disponibilidad: <strong>{{ animal.get_estado_disponibilidad_display }}</strong></span>
+    </div>
+</header>
+<p>{{ animal.descripcion }}</p>
+<div class="animal-gallery">
+    {% for foto in animal.fotos.all %}
+        <img src="{{ foto.imagen.url }}" alt="{{ foto.texto_alternativo }}">
+    {% endfor %}
+</div>
+<div class="card-actions">
+    {% if animal.estado_disponibilidad == 'disponible' %}
+        <a class="button" href="{% url 'adopciones:solicitar' animal.pk %}">Solicitar adopción</a>
+    {% endif %}
+    <a class="button button-secondary" href="{% url 'buscador:inicio' %}">Volver a animales</a>
+</div>
 {% endblock %}
-

@@ -297,7 +297,7 @@ class PerfilTests(TestCase):
         respuesta = self.client.post(url, {
             "email": ana.email, "ciudad": "Alcalá", "id": luis.pk, "is_staff": "on",
         })
-        self.assertRedirects(respuesta, url)
+        self.assertRedirects(respuesta, reverse("portada"))
         ana.refresh_from_db()
         luis.refresh_from_db()
         self.assertEqual(ana.ciudad, "Alcalá")

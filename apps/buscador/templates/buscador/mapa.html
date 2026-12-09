@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block titulo %}Mapa de animales · PET{% endblock %}
+{% block contenido %}
+<header class="page-heading">
+    <p class="eyebrow">Buscador de animales</p>
+    <h1>Mapa de animales</h1>
+    <p class="intro">Las ubicaciones son aproximadas y corresponden a la localidad de cada protectora, no a una dirección exacta.</p>
+    <a class="button button-secondary" href="{% url 'buscador:inicio' %}{% if query %}?{{ query }}{% endif %}">Volver a la búsqueda</a>
+</header>
+
+{% if form.errors %}
+    <p class="empty-state">Los filtros de búsqueda no son válidos. Vuelve a la búsqueda para corregirlos.</p>
+{% elif lugares %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <div id="mapa-animales" class="animals-map" role="region" aria-label="Mapa de localidades de animales"></div>
+    <p id="estado-mapa" class="muted" role="status">Cargando ubicaciones aproximadas...</p>
+    <noscript><p>Activa JavaScript para ver el mapa. Puedes consultar los animales en la lista.</p></noscript>
+    <h2>Animales por localidad</h2>
+    <div class="card-list">
+        {% for lugar in lugares %}
+            <section class="card">
+                <h3>{{ lugar.localidad }}, {{ lugar.provincia }}</h3>
+                <ul>
+                    {% for animal in lugar.animales %}
+                        <li><a href="{{ animal.url }}">{{ animal.nombre }}</a></li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endfor %}
+    </div>
+    {{ lugares|json_script:"lugares-mapa" }}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        (async function () {
+            const estado = document.getElementById("estado-mapa");
+            if (typeof L === "undefined") {
+                estado.textContent = "No se pudo cargar el mapa. Consulta la lista de animales.";
+                return;
+            }
+            const mapa = L.map("mapa-animales").setView([40.4, -3.7], 5);
+            let errorMapa = false;
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).on("tileerror", function () {
+                errorMapa = true;
+                estado.textContent = "No se pudieron cargar las imágenes del mapa. Consulta la lista de animales.";
+            }).addTo(mapa);
+            const lugares = JSON.parse(document.getElementById("lugares-mapa").textContent);
+            const puntos = [];
+            const fallidos = [];
+            for (const lugar of lugares) {
+                try {
+                    const respuesta = await fetch(lugar.ubicacion_url);
+                    if (!respuesta.ok) throw new Error("Error de ubicación");
+                    const ubicacion = await respuesta.json();
+                    if (!ubicacion.encontrada) {
+                        fallidos.push(lugar.localidad + ", " + lugar.provincia);
+                        continue;
+                    }
+                    const punto = [ubicacion.latitud, ubicacion.longitud];
+                    const contenido = document.createElement("div");
+                    const titulo = document.createElement("strong");
+                    titulo.textContent = lugar.localidad + ", " + lugar.provincia;
+                    contenido.appendChild(titulo);
+                    const lista = document.createElement("ul");
+                    for (const animal of lugar.animales) {
+                        const item = document.createElement("li");
+                        const enlace = document.createElement("a");
+                        enlace.href = animal.url;
+                        enlace.textContent = animal.nombre;
+                        item.appendChild(enlace);
+                        lista.appendChild(item);
+                    }
+                    contenido.appendChild(lista);
+                    L.marker(punto).addTo(mapa).bindPopup(contenido);
+                    puntos.push(punto);
+                } catch (error) {
+                    fallidos.push(lugar.localidad + ", " + lugar.provincia);
+                }
+            }
+            if (puntos.length) mapa.fitBounds(puntos, {padding: [30, 30], maxZoom: 12});
+            if (errorMapa) {
+                estado.textContent = "No se pudieron cargar las imágenes del mapa. Consulta la lista de animales.";
+            } else {
+                estado.textContent = fallidos.length
+                    ? "No se pudieron localizar: " + fallidos.join("; ") + ". Consulta la lista de animales."
+                    : "Ubicaciones aproximadas cargadas.";
+            }
+        }());
+    </script>
+{% else %}
+    <p class="empty-state">No hay animales disponibles para esta búsqueda.</p>
+{% endif %}
+{% endblock %}

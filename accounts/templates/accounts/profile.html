@@ -1,3 +1,5 @@
+{% extends "accounts/base.html" %}
+{% block contenido %}
 <h1>Profile</h1>
 <p>Username: {{ user.username }}</p>
 <p>Email: {{ user.email }}</p>
@@ -16,3 +18,4 @@
 <p>Is staff changed: {{ user.is_staff }}</p>
 <p>Is superuser changed: {{ user.is_superuser }}</p>
 <p>Is active changed: {{ user.is_active }}</p>
+{% endblock %}

@@ -1,30 +1,66 @@
 {% extends "base.html" %}
 
 {% block contenido %}
+<header class="page-heading">
+    <p class="eyebrow">Gestión de protectoras</p>
+    <h1>Mis protectoras</h1>
+    <p class="intro">Gestiona las fichas y los miembros de tus protectoras.</p>
+    {% if user.is_staff and perms.protectora.add_protectora %}
+        <div class="heading-actions">
+            <a class="button" href="{% url 'admin:protectora_protectora_add' %}">Crear protectora</a>
+        </div>
+    {% endif %}
+</header>
 
-<h1>Mis protectoras</h1>
-{% for centro in entidades %}
-<h2>{{ centro }}</h2><a href="{% url 'protectora:editar' centro.pk %}">Crear animal</a> ·
-<a href="{% url 'protectora:editar_protectora' centro.pk %}">Editar protectora</a> ·
-<a href="{% url 'protectora:miembros' centro.pk %}">Gestionar miembros</a> ·
-<a href="{% url 'adopciones:solicitudes_protectora' centro.pk %}">Solicitudes de adopción</a>
-{% for a in centro.animales.all %}
-<p>{{ a }} · {{ a.estado_publicacion }} · {{ a.estado_disponibilidad }} <a href="{% url 'protectora:editar' centro.pk a.pk %}">Editar</a> · <a href="{% url 'protectora:foto' a.pk %}">Añadir foto</a>
-</p>
-<form method="post" action="{% url 'protectora:publicar' a.pk %}">{% csrf_token %}<button>Publicar</button>
-</form>
-<form method="post" action="{% url 'protectora:eliminar_animal' a.pk %}" onsubmit="return confirm('¿Eliminar el animal y sus registros asociados?')">{% csrf_token %}<button>Eliminar animal</button>
-</form>
-{% for foto in a.fotos.all %}
-<p>{{ foto }} · <a href="{% url 'protectora:editar_foto' a.pk foto.pk %}">Editar foto</a></p>
-<form method="post" action="{% url 'protectora:eliminar_foto' foto.pk %}" onsubmit="return confirm('¿Eliminar esta foto?')">{% csrf_token %}<button>Eliminar foto</button>
-</form>
-{% endfor %}
-{% endfor %}
-
-{% empty %}
-Tu cuenta aún no pertenece a una protectora.
-{% endfor %}
-
+<div class="card-list">
+    {% for centro in entidades %}
+        <section class="card">
+            <h2>{{ centro }}</h2>
+            <div class="card-actions">
+                <a class="button" href="{% url 'protectora:editar' centro.pk %}">Crear animal</a>
+                <a class="button button-secondary" href="{% url 'protectora:editar_protectora' centro.pk %}">Editar protectora</a>
+                <a class="button button-secondary" href="{% url 'protectora:miembros' centro.pk %}">Gestionar miembros</a>
+                <a class="button button-secondary" href="{% url 'adopciones:solicitudes_protectora' centro.pk %}">Solicitudes de adopción</a>
+            </div>
+            <div class="card-list">
+                {% for a in centro.animales.all %}
+                    <article class="card">
+                        <h3>{{ a }}</h3>
+                        <div class="animal-facts">
+                            <span>Publicación: <strong>{{ a.get_estado_publicacion_display }}</strong></span>
+                            <span>Disponibilidad: <strong>{{ a.get_estado_disponibilidad_display }}</strong></span>
+                        </div>
+                        <div class="card-actions">
+                            <a class="button button-secondary" href="{% url 'protectora:editar' centro.pk a.pk %}">Editar</a>
+                            <a class="button button-secondary" href="{% url 'protectora:foto' a.pk %}">Añadir foto</a>
+                            <form method="post" action="{% url 'protectora:publicar' a.pk %}">{% csrf_token %}<button>Publicar</button></form>
+                            <form method="post" action="{% url 'protectora:eliminar_animal' a.pk %}" onsubmit="return confirm('¿Eliminar el animal y sus registros asociados?')">{% csrf_token %}<button class="button-danger">Eliminar animal</button></form>
+                        </div>
+                        {% with fotos=a.fotos.all %}
+                            {% if fotos %}
+                                <details class="photo-accordion" name="fotos-animales">
+                                    <summary>Fotos ({{ fotos|length }})</summary>
+                                    {% for foto in fotos %}
+                                        <div class="card-actions">
+                                            <a class="photo-thumbnail" href="{{ foto.imagen.url }}">
+                                                <img src="{{ foto.imagen.url }}" alt="{{ foto.texto_alternativo }}">
+                                            </a>
+                                            <span>{{ foto }}</span>
+                                            <a href="{% url 'protectora:editar_foto' a.pk foto.pk %}">Editar foto</a>
+                                            <form method="post" action="{% url 'protectora:eliminar_foto' foto.pk %}" onsubmit="return confirm('¿Eliminar esta foto?')">{% csrf_token %}<button class="button-danger">Eliminar foto</button></form>
+                                        </div>
+                                    {% endfor %}
+                                </details>
+                            {% endif %}
+                        {% endwith %}
+                    </article>
+                {% empty %}
+                    <p class="muted">Esta protectora todavía no tiene animales registrados.</p>
+                {% endfor %}
+            </div>
+        </section>
+    {% empty %}
+        <p class="empty-state">Tu cuenta aún no pertenece a una protectora.</p>
+    {% endfor %}
+</div>
 {% endblock %}
-

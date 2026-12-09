@@ -1,6 +1,6 @@
 from django.apps import apps
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Group
+from django.contrib.auth.models import Group, Permission
 from django.test import TestCase
 from django.urls import reverse
 
@@ -154,6 +154,22 @@ class MiembrosProtectoraTests(TestCase):
         self.assertTrue(FotoAnimal.objects.filter(pk=self.otra_foto.pk).exists())
         self.assertNotContains(self.client.get(reverse("protectora:inicio")), "Patitas")
 
+    def test_panel_muestra_fotos_de_sus_animales(self):
+        Animal.objects.create(
+            protectora=self.centro, nombre="Sin fotos", especie="gato",
+            tamano="pequeno", descripcion="Animal de aula",
+        )
+        respuesta = self.client.get(reverse("protectora:inicio"))
+        self.assertContains(respuesta, '<details class="photo-accordion" name="fotos-animales">', count=1)
+        self.assertContains(respuesta, "<summary>Fotos (1)</summary>")
+        self.assertContains(respuesta, f'src="{self.foto.imagen.url}"')
+        self.assertContains(respuesta, f'alt="{self.foto.texto_alternativo}"')
+        self.assertContains(
+            respuesta, reverse("protectora:editar_foto", args=[self.animal.pk, self.foto.pk])
+        )
+        self.assertContains(respuesta, reverse("protectora:eliminar_foto", args=[self.foto.pk]))
+        self.assertNotContains(respuesta, self.otra_foto.imagen.url)
+
     def test_panel_edita_y_elimina_sus_animales_y_fotos(self):
         respuesta = self.client.post(
             reverse("protectora:editar", args=[self.centro.pk]),
@@ -193,3 +209,48 @@ class MiembrosProtectoraTests(TestCase):
         )
         self.assertContains(respuesta, "No se puede eliminar", status_code=400)
         self.assertTrue(Animal.objects.filter(pk=self.animal.pk).exists())
+
+
+class CrearProtectoraAdminTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = get_user_model().objects.create_superuser(
+            username="admin", email="admin@example.test",
+            password="ClaveDePrueba!2026", fecha_nacimiento="2000-01-01",
+        )
+        cls.staff = get_user_model().objects.create_user(
+            username="staff", is_staff=True, fecha_nacimiento="2000-01-01",
+        )
+        cls.usuario = get_user_model().objects.create_user(
+            username="usuario", fecha_nacimiento="2000-01-01",
+        )
+        cls.usuario.user_permissions.add(
+            Permission.objects.get(
+                content_type__app_label="protectora", codename="add_protectora",
+            )
+        )
+
+    def test_admin_puede_crear_protectora_desde_el_panel(self):
+        self.client.force_login(self.admin)
+        ruta = reverse("admin:protectora_protectora_add")
+        self.assertContains(self.client.get(reverse("protectora:inicio")), ruta)
+        respuesta = self.client.post(ruta, {
+            "nombre": "Nueva protectora", "localidad": "Madrid",
+            "provincia": "Madrid", "contacto_publico": "Contacto de prueba",
+            "activa": "on",
+        })
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertTrue(Protectora.objects.filter(nombre="Nueva protectora").exists())
+
+    def test_sin_acceso_o_permiso_no_muestra_ni_permite_crear(self):
+        ruta = reverse("admin:protectora_protectora_add")
+        for usuario in (self.staff, self.usuario):
+            with self.subTest(usuario=usuario.username):
+                self.client.force_login(usuario)
+                self.assertNotContains(self.client.get(reverse("protectora:inicio")), ruta)
+                respuesta = self.client.post(ruta, {
+                    "nombre": "No autorizada", "localidad": "Madrid",
+                    "provincia": "Madrid", "contacto_publico": "Contacto de prueba",
+                })
+                self.assertIn(respuesta.status_code, (302, 403))
+                self.assertFalse(Protectora.objects.filter(nombre="No autorizada").exists())

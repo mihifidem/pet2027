@@ -37,3 +37,22 @@ class AlertaAnimal(models.Model):
 
     def __str__(self):
         return f"Alerta: {self.animal} para {self.busqueda_guardada.nombre}"
+
+
+class UbicacionLocalidad(models.Model):
+    localidad = models.CharField(max_length=120)
+    provincia = models.CharField(max_length=120)
+    latitud = models.FloatField(null=True)
+    longitud = models.FloatField(null=True)
+    consultada_en = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["localidad", "provincia"], name="unique_ubicacion_localidad"
+            )
+        ]
+
+
+class ControlGeocodificacion(models.Model):
+    ultima_consulta = models.DateTimeField(null=True)

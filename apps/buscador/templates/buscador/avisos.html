@@ -1,17 +1,24 @@
 {% extends "base.html" %}
 
 {% block contenido %}
-
-<h1>Mis búsquedas</h1>
-{% for b in busquedas %}
-<p>{{ b.nombre }}</p>
-{% endfor %}
+<header class="page-heading">
+    <p class="eyebrow">Buscador de animales</p>
+    <h1>Mis búsquedas</h1>
+</header>
+<div class="card-list">
+    {% for b in busquedas %}
+        <article class="card"><h2>{{ b.nombre }}</h2></article>
+    {% empty %}
+        <p class="empty-state">Todavía no tienes búsquedas guardadas.</p>
+    {% endfor %}
+</div>
 <h2>Avisos</h2>
-{% for a in avisos %}
-<p>{{ a.busqueda_guardada.nombre }} · {{ a.animal }}</p>
-{% empty %}
-Todavía no hay avisos.
-{% endfor %}
-
+<div class="card-list">
+    {% for a in avisos %}
+        <article class="card">{{ a.busqueda_guardada.nombre }} · {{ a.animal }}</article>
+    {% empty %}
+        <p class="empty-state">Todavía no hay avisos.</p>
+    {% endfor %}
+</div>
+<a class="button button-secondary" href="{% url 'buscador:inicio' %}">Volver al buscador</a>
 {% endblock %}
-

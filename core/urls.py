@@ -3,7 +3,7 @@ from django.conf.urls.static import static
 from django.urls import include, path
 from django.views.generic import TemplateView
 
-from .views import perfil, registro
+from .views import LoginPETView, perfil, registro
 
 urlpatterns = [
     path(
@@ -14,6 +14,7 @@ urlpatterns = [
         ),
         name="portada",
     ),
+    path("accounts/login/", LoginPETView.as_view(), name="login"),
     path("accounts/", include("django.contrib.auth.urls")),
     path("accounts/perfil/", perfil, name="perfil"),
     path("registro/", registro, name="registro"),

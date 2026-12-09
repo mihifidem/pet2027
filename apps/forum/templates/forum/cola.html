@@ -1,17 +1,26 @@
 {% extends "forum/base.html" %}
 
 {% block contenido %}
-
-<h1>Reportes pendientes</h1>
-{% for r in reportes %}
-<p>{{ r.mensaje.contenido }} · Motivo: {{ r.motivo }}</p>
-<form method="post" action="{% url 'forum:resolver' r.pk %}">{% csrf_token %}<button name="accion" value="ocultar">Ocultar mensaje</button>
-<button name="accion" value="cerrar">Cerrar hilo</button>
-<button name="accion" value="descartar">Descartar</button>
-</form>
-{% empty %}
-Sin reportes pendientes.
-{% endfor %}
-
+<section class="page-heading">
+    <p class="eyebrow">Herramientas de comunidad</p>
+    <h1>Reportes pendientes</h1>
+    <p class="intro">Revisa los mensajes reportados y selecciona cómo resolver cada caso.</p>
+</section>
+<section class="report-list" aria-label="Reportes pendientes">
+    {% for r in reportes %}
+        <article class="report-card">
+            <p class="report-content">“{{ r.mensaje.contenido }}”</p>
+            <p class="report-reason"><strong>Motivo:</strong> {{ r.motivo }}</p>
+            <form method="post" action="{% url 'forum:resolver' r.pk %}" class="moderation-actions">
+                {% csrf_token %}
+                <button name="accion" value="ocultar">Ocultar mensaje</button>
+                <button name="accion" value="cerrar">Cerrar hilo</button>
+                <button class="danger" name="accion" value="descartar">Descartar reporte</button>
+            </form>
+        </article>
+    {% empty %}
+        <p class="empty-state">No hay reportes pendientes. ¡Todo al día!</p>
+    {% endfor %}
+</section>
 {% endblock %}
 

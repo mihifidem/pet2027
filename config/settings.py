@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -26,6 +27,12 @@ SECRET_KEY = 'django-insecure-cg5gc6m7r!3v!jn7w2wp#$7429(2w@90*=yxq97ke18a_660s3
 DEBUG = True
 
 ALLOWED_HOSTS = []
+
+LOGIN_REDIRECT_URL = "perfil"
+LOGOUT_REDIRECT_URL = "login"
+GEOCODIFICADOR_URL = os.environ.get(
+    "GEOCODIFICADOR_URL", "https://nominatim.openstreetmap.org/search"
+)
 
 
 # Application definition

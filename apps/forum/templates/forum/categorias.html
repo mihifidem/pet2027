@@ -1,20 +1,45 @@
 {% extends "forum/base.html" %}
 
 {% block contenido %}
+<section class="page-heading">
+    <p class="eyebrow">Comunidad PET</p>
+    <h1>Foro de la comunidad</h1>
+    <p class="intro">Un espacio para compartir dudas, experiencias y consejos sobre el cuidado de tus animales.</p>
+    {% if perms.forum.change_reportemensaje %}
+        <div class="heading-actions">
+            <a class="button button-secondary" href="{% url 'forum:cola' %}">Ir a moderación</a>
+        </div>
+    {% endif %}
+</section>
 
-<h1>Foro</h1>
-{% if perms.forum.change_reportemensaje %}
-<a href="{% url 'forum:cola' %}">Moderación</a>
-{% endif %}
-
-{% for c in categorias %}
-<h2>{{ c }}</h2><a href="{% url 'forum:abrir' c.pk %}">Abrir hilo</a>
-{% for h in c.hilos.all %}
-<p><a href="{% url 'forum:detalle' h.pk %}">{{ h }}</a>
-</p>
-{% endfor %}
-
-{% endfor %}
-
+<section class="category-list" aria-label="Categorías del foro">
+    {% for c in categorias %}
+        <article class="category-card">
+            <h2>{{ c.nombre }}</h2>
+            {% if c.descripcion %}<p>{{ c.descripcion }}</p>{% endif %}
+            {% if user.is_authenticated %}
+                <a class="button" href="{% url 'forum:abrir' c.pk %}">Iniciar un hilo</a>
+            {% else %}
+                <p class="muted">Inicia sesión para abrir un hilo nuevo.</p>
+            {% endif %}
+            {% with hilos=c.hilos.all %}
+                {% if hilos %}
+                    <ul class="topic-list">
+                        {% for h in hilos %}
+                            <li>
+                                <a href="{% url 'forum:detalle' h.pk %}">{{ h.titulo }}</a>
+                                <span class="topic-date">{{ h.fecha_creacion|date:"j M Y" }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="muted empty-note">Todavía no hay hilos en esta categoría.</p>
+                {% endif %}
+            {% endwith %}
+        </article>
+    {% empty %}
+        <p class="empty-state">Todavía no hay categorías disponibles.</p>
+    {% endfor %}
+</section>
 {% endblock %}
 
