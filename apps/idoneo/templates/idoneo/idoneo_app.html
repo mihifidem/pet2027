@@ -3,18 +3,24 @@
 {% block contenido %}
 <h1>Idóneo</h1>
 <p>Cuestionario, evaluación de comportamiento e informe de convivencia.</p>
+<p><a href="{% url 'idoneidad:especies' %}">Formularios por especie y dificultad</a> · <a href="{% url 'adopciones:inicio' %}">Solicitudes de adopción</a></p>
 
 <h2>Mis solicitudes</h2>
 {% for solicitud in mias %}
     <article>
         <h3>Solicitud #{{ solicitud.pk }} · {{ solicitud.animal.nombre }}</h3>
         <p>Estado de la solicitud: {{ solicitud.get_estado_display }}</p>
-        {% if solicitud.cuestionario_idoneidad %}
+        {% if solicitud.cuestionario_idoneidad.completado %}
             <p class="completo">Cuestionario completado.</p>
+        {% elif solicitud.cuestionario_idoneidad %}
+            <p class="pendiente">Formulario asignado, pendiente de responder.</p>
         {% else %}
-            <p class="pendiente">Cuestionario pendiente.</p>
+            <p class="pendiente">Pendiente de que la protectora asigne un formulario.</p>
         {% endif %}
-        <a href="{% url 'idoneidad:cuestionario' solicitud.pk %}">Completar o editar mi cuestionario</a>
+        {% if solicitud.cuestionario_idoneidad %}
+            {% include "idoneo/datos_formulario.html" with cuestionario=solicitud.cuestionario_idoneidad %}
+            <a href="{% url 'idoneidad:cuestionario' solicitud.pk %}">Completar o editar mi cuestionario</a>
+        {% endif %}
     </article>
 {% empty %}
     <p>No tienes solicitudes de adopción. Necesitas una solicitud para rellenar el cuestionario.</p>
@@ -25,11 +31,15 @@
     <article>
         <h3>Solicitud #{{ solicitud.pk }} · {{ solicitud.animal.nombre }}</h3>
         <p>Adoptante: {{ solicitud.solicitante.username }} · Estado: {{ solicitud.get_estado_display }}</p>
-        {% if solicitud.cuestionario_idoneidad %}
+        {% if solicitud.cuestionario_idoneidad.completado %}
             <p class="completo">Cuestionario completado.</p>
+        {% elif solicitud.cuestionario_idoneidad %}
+            <p class="pendiente">Formulario asignado. Falta el cuestionario del adoptante.</p>
         {% else %}
-            <p class="pendiente">Falta el cuestionario del adoptante.</p>
+            <p class="pendiente">Falta el cuestionario del adoptante. Elige un formulario para enviárselo.</p>
         {% endif %}
+        {% include "idoneo/datos_formulario.html" with cuestionario=solicitud.cuestionario_idoneidad %}
+        <p><a href="{% url 'idoneidad:asignar' solicitud.pk %}">Elegir o cambiar formulario</a></p>
         {% if solicitud.animal.evaluaciones_comportamiento.all %}
             <p class="completo">Evaluación registrada. Se utilizará la más reciente.</p>
         {% else %}
@@ -38,7 +48,7 @@
         <a href="{% url 'idoneidad:evaluar' solicitud.pk %}">Registrar evaluación</a>
         <form method="post" action="{% url 'idoneidad:generar' solicitud.pk %}">
             {% csrf_token %}
-            <p><button type="submit">Generar informe de prueba</button></p>
+            <p><button type="submit" {% if not solicitud.cuestionario_idoneidad.completado or not solicitud.animal.evaluaciones_comportamiento.all %}disabled{% endif %}>Generar informe de convivencia</button></p>
         </form>
         <h4>Informes guardados</h4>
         {% for informe in solicitud.informes_idoneidad.all %}

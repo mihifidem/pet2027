@@ -1,0 +1,7 @@
+{
+  "especies": [
+    {"id": "perro", "nombre": "Perro"},
+    {"id": "gato", "nombre": "Gato"},
+    {"id": "otro", "nombre": "Otro"}
+  ]
+}

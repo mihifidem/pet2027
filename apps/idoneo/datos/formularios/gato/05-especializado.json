@@ -1,0 +1,109 @@
+{
+  "id": "gato-especializado",
+  "version": 1,
+  "especie": "gato",
+  "nombre": "Gatos · Especializado",
+  "nivel": 5,
+  "dificultad": "Especializado",
+  "descripcion": "Cuidados continuados y planificación de situaciones complejas.",
+  "preguntas": [
+    {
+      "id": "vivienda",
+      "etiqueta": "¿Cómo es tu vivienda y dónde tendrá el gato un lugar tranquilo?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "horarios",
+      "etiqueta": "¿Cuánto tiempo estará solo y cuándo podrás atenderlo y jugar con él?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "experiencia",
+      "etiqueta": "¿Qué experiencia tienes cuidando gatos?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "convivencia",
+      "etiqueta": "¿Con qué personas y animales convivirá el gato?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "ventanas",
+      "etiqueta": "¿Cómo están protegidas las ventanas y balcones a los que tendrá acceso?",
+      "tipo": "opcion",
+      "obligatoria": true,
+      "opciones": [
+        {
+          "valor": "protegidos",
+          "etiqueta": "Con protecciones adecuadas instaladas"
+        },
+        {
+          "valor": "pendiente",
+          "etiqueta": "Pendiente de preparar antes de la llegada"
+        },
+        {
+          "valor": "sin_acceso",
+          "etiqueta": "No tendrá acceso a ventanas o balcones abiertos"
+        }
+      ]
+    },
+    {
+      "id": "areneros",
+      "etiqueta": "¿Cuántos areneros puedes mantener en lugares adecuados?",
+      "tipo": "numero",
+      "obligatoria": true,
+      "minimo": 0,
+      "maximo": 20
+    },
+    {
+      "id": "enriquecimiento",
+      "etiqueta": "¿Cómo organizarás zonas de descanso, rascado, juego y recursos separados?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 1000
+    },
+    {
+      "id": "presentacion",
+      "etiqueta": "Describe cómo presentarías al gato a las personas y animales de la casa.",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 1000
+    },
+    {
+      "id": "estres",
+      "etiqueta": "Si el gato se esconde y evita el contacto durante la adaptación, ¿qué harías y cuándo consultarías?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 1000
+    },
+    {
+      "id": "cuidados_veterinarios",
+      "etiqueta": "¿Cómo organizarías una visita veterinaria y los cuidados posteriores si el gato tolera mal el transportín?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 1000
+    },
+    {
+      "id": "salud_cronica",
+      "etiqueta": "Si necesita una dieta o medicación pautada de forma continuada, ¿cómo organizarías los cuidados?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 1000
+    },
+    {
+      "id": "contingencias",
+      "etiqueta": "Prepara un plan para evitar escapes y atender al gato durante ausencias largas o cambios de vivienda.",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 1000
+    }
+  ]
+}

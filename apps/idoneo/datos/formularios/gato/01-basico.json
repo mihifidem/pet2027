@@ -1,0 +1,39 @@
+{
+  "id": "gato-basico",
+  "version": 1,
+  "especie": "gato",
+  "nombre": "Gatos · Básico",
+  "nivel": 1,
+  "dificultad": "Básico",
+  "descripcion": "Entorno, disponibilidad y convivencia.",
+  "preguntas": [
+    {
+      "id": "vivienda",
+      "etiqueta": "¿Cómo es tu vivienda y dónde tendrá el gato un lugar tranquilo?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "horarios",
+      "etiqueta": "¿Cuánto tiempo estará solo y cuándo podrás atenderlo y jugar con él?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "experiencia",
+      "etiqueta": "¿Qué experiencia tienes cuidando gatos?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "convivencia",
+      "etiqueta": "¿Con qué personas y animales convivirá el gato?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    }
+  ]
+}

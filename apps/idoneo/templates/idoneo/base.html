@@ -1,37 +1,31 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block titulo %}Idóneo · PET{% endblock %}</title>
-    <style>
-        body { max-width: 900px; margin: 2rem auto; padding: 0 1rem; font: 17px/1.5 system-ui; color: #233c38; }
-        nav { border-bottom: 1px solid #ccc; padding-bottom: 1rem; }
-        a { color: #075e69; }
-        article { border: 1px solid #ccc; padding: 1rem; margin: 1rem 0; border-radius: 6px; }
-        button { padding: .5rem 1rem; cursor: pointer; }
-        textarea { display: block; width: 100%; max-width: 36rem; height: 5rem; box-sizing: border-box; }
-        label { font-weight: 600; }
-        .completo { color: #236331; }
-        .pendiente, .errorlist { color: #8c3709; }
-        .mensaje { background: #edf5ed; padding: .6rem; }
-        dt { font-weight: 600; }
-        dd { margin: 0 0 .7rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-        .salir { display: inline; }
-    </style>
-</head>
-<body>
-    <nav>
-        <a href="{% url 'portada' %}">Inicio PET</a> · <a href="{% url 'idoneidad:home' %}">Idóneo</a>
-        {% if user.is_authenticated %}
-            · {{ user.username }}
-            <form class="salir" method="post" action="{% url 'logout' %}">
-                {% csrf_token %}<button type="submit">Salir</button>
-                <input type="hidden" name="next" value="{% url 'portada' %}">
-            </form>
-        {% endif %}
-    </nav>
+{% extends "base.html" %}
+
+{% block titulo %}Idóneo · PET{% endblock %}
+
+{% block extra_head %}
+<style>
+    article { border: 1px solid var(--line); padding: 1.25rem; margin-block: 1rem; border-radius: .75rem; background: var(--surface); }
+    .completo { color: #236331; }
+    .pendiente, .errorlist { color: #8c3709; }
+    .mensaje { background: var(--accent); padding: .8rem; border-radius: .5rem; }
+    dt { font-weight: 600; }
+    dd { margin: 0 0 .7rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    button:disabled { opacity: .6; cursor: default; }
+</style>
+{% endblock %}
+
+{% block navegacion %}
+    {{ block.super }}
+    <div class="nav-links">
+        <a href="{% url 'idoneidad:home' %}">Idóneo</a>
+        <a href="{% url 'idoneidad:especies' %}">Especies y formularios</a>
+        <a href="{% url 'adopciones:inicio' %}">Adopciones</a>
+    </div>
+{% endblock %}
+
+{% block envoltura %}
+<div class="page-content">
     {% for message in messages %}<p class="mensaje" role="status">{{ message }}</p>{% endfor %}
-    <main>{% block contenido %}{% endblock %}</main>
-</body>
-</html>
+    {% block contenido %}{% endblock %}
+</div>
+{% endblock %}

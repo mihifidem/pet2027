@@ -1,7 +1,10 @@
 from io import StringIO
+from copy import deepcopy
+import json
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.core.management import call_command
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
@@ -10,12 +13,15 @@ from django.urls import reverse
 
 from apps.adopciones.models import Adopcion, SolicitudAdopcion
 from apps.protectora.models import Animal, MiembroProtectora, Protectora
+from apps.protectora.especies import opciones_especie
 
 from .models import CuestionarioAdoptante, EvaluacionComportamiento, InformeIdoneidad
-from .services import generar_informe
+from .catalogo import catalogo_especies, formularios_por_especie, validar_formulario
+from .forms import CuestionarioForm
+from .services import asignar_formulario, generar_informe
 
 
-class RecorridoIdoneoTests(TestCase):
+class DatosRecorridoIdoneo(TestCase):
     @classmethod
     def setUpTestData(cls):
         User = get_user_model()
@@ -64,13 +70,30 @@ class RecorridoIdoneoTests(TestCase):
         )
         return cuestionario, evaluacion
 
+    def asignar_cuestionario(self, solicitud=None, nivel=1):
+        solicitud = solicitud or self.solicitud
+        return asignar_formulario(
+            solicitud, formularios_por_especie(solicitud.animal.especie)[nivel - 1], self.gestor,
+        )
+
+    def enviar_respuestas(self, datos, solicitud=None):
+        solicitud = solicitud or self.solicitud
+        cuestionario = CuestionarioAdoptante.objects.get(solicitud=solicitud)
+        return self.client.post(reverse("idoneidad:cuestionario", args=[solicitud.pk]), {
+            **datos, "version_asignacion": cuestionario.version_asignacion,
+        })
+
+
+class RecorridoIdoneoTests(DatosRecorridoIdoneo):
+
     def test_recorrido_completo_y_copia_historica(self):
         self.client.force_login(self.gestor)
         self.assertEqual(self.client.post(self.url("generar")).status_code, 400)
         self.assertFalse(InformeIdoneidad.objects.exists())
 
+        self.asignar_cuestionario()
         self.client.force_login(self.adoptante)
-        self.assertRedirects(self.client.post(self.url("cuestionario"), self.respuestas), reverse("idoneidad:home"))
+        self.assertRedirects(self.enviar_respuestas(self.respuestas), reverse("idoneidad:home"))
         self.client.force_login(self.gestor)
         self.assertEqual(self.client.post(self.url("generar")).status_code, 400)
         self.assertFalse(InformeIdoneidad.objects.exists())
@@ -84,7 +107,7 @@ class RecorridoIdoneoTests(TestCase):
 
         self.client.force_login(self.adoptante)
         nuevos_datos = {**self.respuestas, "horarios": "Ahora teletrabajo"}
-        self.client.post(self.url("cuestionario"), nuevos_datos)
+        self.enviar_respuestas(nuevos_datos)
         self.assertEqual(CuestionarioAdoptante.objects.count(), 1)
         self.assertContains(self.client.get(self.url("cuestionario")), "Ahora teletrabajo")
         self.assertNotContains(self.client.get(reverse("idoneidad:home")), "Ejercicio de aula")
@@ -133,7 +156,8 @@ class RecorridoIdoneoTests(TestCase):
         ), reverse("adopciones:inicio"))
         solicitud = SolicitudAdopcion.objects.latest("pk")
         self.assertEqual(solicitud.solicitante, self.adoptante)
-        self.client.post(reverse("idoneidad:cuestionario", args=[solicitud.pk]), self.respuestas)
+        self.asignar_cuestionario(solicitud)
+        self.enviar_respuestas(self.respuestas, solicitud)
         self.client.force_login(self.gestor)
         # Los formularios del recorrido compartido siguen admitiendo sus tres campos.
         self.client.post(reverse("idoneidad:evaluar", args=[solicitud.pk]), {
@@ -191,14 +215,15 @@ class RecorridoIdoneoTests(TestCase):
         self.assertEqual(self.client.post(self.url("cuestionario"), self.respuestas).status_code, 404)
 
     def test_formularios_invalidos_conservan_datos_y_errores(self):
+        self.asignar_cuestionario()
         self.client.force_login(self.adoptante)
-        respuesta = self.client.post(self.url("cuestionario"), {"vivienda": "Mi piso"})
+        respuesta = self.enviar_respuestas({"vivienda": "Mi piso"})
         self.assertContains(respuesta, "Mi piso")
         self.assertTrue(respuesta.context["form"].errors)
-        self.assertFalse(CuestionarioAdoptante.objects.exists())
-        respuesta = self.client.post(self.url("cuestionario"), {**self.respuestas, "horarios": "x" * 251})
+        self.assertFalse(CuestionarioAdoptante.objects.get().respuestas)
+        respuesta = self.enviar_respuestas({**self.respuestas, "horarios": "x" * 251})
         self.assertEqual(respuesta.status_code, 200)
-        self.assertFalse(CuestionarioAdoptante.objects.exists())
+        self.assertFalse(CuestionarioAdoptante.objects.get().respuestas)
         self.client.force_login(self.gestor)
         respuesta = self.client.post(self.url("evaluar"), {**self.observaciones, "compatibilidad_ninos": "inventado"})
         self.assertEqual(respuesta.status_code, 200)
@@ -206,8 +231,9 @@ class RecorridoIdoneoTests(TestCase):
         self.assertFalse(EvaluacionComportamiento.objects.exists())
 
     def test_identificadores_se_asignan_en_el_servidor(self):
+        self.asignar_cuestionario()
         self.client.force_login(self.adoptante)
-        self.client.post(self.url("cuestionario"), {**self.respuestas, "solicitud": self.otra_solicitud.pk})
+        self.enviar_respuestas({**self.respuestas, "solicitud": self.otra_solicitud.pk})
         self.assertEqual(CuestionarioAdoptante.objects.get().solicitud, self.solicitud)
         self.client.force_login(self.gestor)
         self.client.post(self.url("evaluar"), {
@@ -248,11 +274,11 @@ class RecorridoIdoneoTests(TestCase):
         protegido.force_login(self.adoptante)
         self.assertEqual(protegido.post(self.url("cuestionario"), self.respuestas).status_code, 403)
 
-    def test_login_real_muestra_panel_y_logout_vuelve_al_inicio(self):
+    def test_login_con_perfil_incompleto_y_logout_vuelve_al_inicio(self):
         self.assertEqual(self.client.get(reverse("login")).status_code, 200)
         self.assertRedirects(self.client.post(reverse("login"), {
             "username": "familia", "password": "Prueba-PET-16", "next": reverse("idoneidad:home"),
-        }), reverse("idoneidad:home"))
+        }), reverse("perfil"))
         self.assertRedirects(self.client.post(reverse("logout"), {"next": reverse("portada")}), reverse("portada"))
 
     def test_servicio_rechaza_entradas_de_otro_expediente(self):
@@ -273,6 +299,201 @@ class RecorridoIdoneoTests(TestCase):
         respuesta = self.client.get(reverse("idoneidad:home"))
         self.assertContains(respuesta, "Cuestionario completado")
         self.assertContains(respuesta, "Evaluación registrada")
+
+
+class FormulariosJsonTests(DatosRecorridoIdoneo):
+    def respuestas_para(self, formulario):
+        respuestas = {}
+        for pregunta in formulario["preguntas"]:
+            if pregunta["tipo"] == "numero":
+                respuestas[pregunta["id"]] = 3
+            elif pregunta["tipo"] == "opcion":
+                respuestas[pregunta["id"]] = pregunta["opciones"][0]["valor"]
+            else:
+                respuestas[pregunta["id"]] = self.respuestas.get(pregunta["id"], "Plan acordado con la protectora.")
+        return respuestas
+
+    def test_catalogo_carga_las_especies_configuradas_y_sus_formularios(self):
+        catalogo = catalogo_especies()
+        self.assertEqual({e["id"] for e in catalogo}, {codigo for codigo, _ in opciones_especie()})
+        for especie in catalogo:
+            niveles = [f["nivel"] for f in especie["formularios"]]
+            self.assertEqual(niveles, sorted(niveles))
+            for plantilla in especie["formularios"]:
+                with self.subTest(plantilla=plantilla["id"]):
+                    self.assertEqual(plantilla["especie"], especie["id"])
+                    self.assertEqual(json.loads(json.dumps(plantilla)), plantilla)
+                    datos = {**self.respuestas_para(plantilla), "version_asignacion": "prueba"}
+                    form = CuestionarioForm(datos, formulario=plantilla, version_asignacion="prueba")
+                    self.assertTrue(form.is_valid(), form.errors)
+                    self.assertNotIn("version_asignacion", form.cleaned_data)
+
+    def test_catalogo_por_especie_y_asignacion_desde_adopciones(self):
+        self.client.force_login(self.gestor)
+        self.assertContains(self.client.get(reverse("idoneidad:especies")), "Perro")
+        pagina = self.client.get(reverse("idoneidad:formularios_especie", args=["gato"]))
+        self.assertContains(pagina, "Especializado")
+        self.assertContains(pagina, "areneros")
+        self.assertNotContains(pagina, "paseos")
+        self.assertEqual(self.client.get(reverse("idoneidad:formularios_especie", args=["inexistente"])).status_code, 404)
+        self.assertContains(self.client.get(reverse("adopciones:inicio")), self.url("asignar"))
+        pagina = self.client.get(self.url("asignar"))
+        self.assertContains(pagina, "perro-especializado")
+        self.assertNotContains(pagina, "gato-basico")
+        self.assertFalse(CuestionarioAdoptante.objects.exists())
+        self.assertRedirects(self.client.post(self.url("asignar"), {
+            "formulario_id": "perro-inicial", "asignado_por": self.otro.pk,
+        }), reverse("idoneidad:home"))
+        cuestionario = CuestionarioAdoptante.objects.get()
+        self.assertEqual(cuestionario.formulario["nivel"], 2)
+        self.assertEqual(cuestionario.asignado_por, self.gestor)
+        self.assertIsNone(cuestionario.fecha_envio)
+        self.assertFalse(cuestionario.completado)
+        self.client.force_login(self.adoptante)
+        self.assertContains(self.client.get(reverse("adopciones:inicio")), "Perros · Inicial")
+        self.assertContains(self.client.get(self.url("cuestionario")), "salidas diarias")
+
+    def test_permisos_impiden_asignar_a_otras_protectoras_o_por_adoptante(self):
+        for usuario in (self.otro, self.adoptante, self.otra_familia):
+            self.client.force_login(usuario)
+            self.assertEqual(self.client.get(self.url("asignar")).status_code, 404)
+            self.assertEqual(self.client.post(self.url("asignar"), {"formulario_id": "perro-basico"}).status_code, 404)
+        with self.assertRaises(ValidationError):
+            asignar_formulario(self.solicitud, formularios_por_especie("perro")[0], self.otro)
+        self.assertFalse(CuestionarioAdoptante.objects.exists())
+
+    def test_rechaza_formularios_de_otra_especie_y_ids_manipulados(self):
+        self.client.force_login(self.gestor)
+        for identificador in ("gato-basico", "../../config/settings.py", "inexistente"):
+            respuesta = self.client.post(self.url("asignar"), {"formulario_id": identificador})
+            self.assertEqual(respuesta.status_code, 200)
+            self.assertTrue(respuesta.context["form"].errors)
+        with self.assertRaises(ValidationError):
+            asignar_formulario(self.solicitud, formularios_por_especie("gato")[0], self.gestor)
+        self.assertFalse(CuestionarioAdoptante.objects.exists())
+
+    def test_no_responde_ni_genera_informe_sin_asignacion_o_con_asignacion_vacia(self):
+        self.client.force_login(self.adoptante)
+        self.assertContains(self.client.get(self.url("cuestionario")), "todavía no te ha asignado")
+        self.assertEqual(self.client.post(self.url("cuestionario"), self.respuestas).status_code, 400)
+        self.assertFalse(CuestionarioAdoptante.objects.exists())
+        cuestionario = self.asignar_cuestionario()
+        self.client.force_login(self.gestor)
+        self.client.post(self.url("evaluar"), self.observaciones)
+        self.assertEqual(self.client.post(self.url("generar")).status_code, 400)
+        with self.assertRaises(ValidationError):
+            generar_informe(self.solicitud, cuestionario, EvaluacionComportamiento.objects.get())
+        self.assertFalse(InformeIdoneidad.objects.exists())
+
+    def test_respuestas_dinamicas_validan_tipos_rangos_y_obligatoriedad(self):
+        cuestionario = self.asignar_cuestionario(nivel=2)
+        self.client.force_login(self.adoptante)
+        datos = self.respuestas_para(cuestionario.formulario)
+        for cambios in ({"paseos_diarios": -1}, {"paseos_diarios": "tres"}, {"educacion": "inventado"}, {"educacion": ""}):
+            respuesta = self.enviar_respuestas({**datos, **cambios})
+            self.assertTrue(respuesta.context["form"].errors)
+            cuestionario.refresh_from_db()
+            self.assertFalse(cuestionario.respuestas)
+        self.assertRedirects(self.enviar_respuestas({**datos, "formulario_id": "gato-especializado"}), reverse("idoneidad:home"))
+        cuestionario.refresh_from_db()
+        self.assertEqual(cuestionario.respuestas, datos)
+        self.assertIsInstance(cuestionario.respuestas["paseos_diarios"], int)
+        self.assertEqual(cuestionario.formulario["id"], "perro-inicial")
+        self.assertIsNotNone(cuestionario.fecha_envio)
+
+    def test_reasignacion_archiva_respuestas_y_conserva_informe_y_estado(self):
+        cuestionario = self.asignar_cuestionario()
+        self.client.force_login(self.adoptante)
+        self.enviar_respuestas(self.respuestas)
+        self.client.force_login(self.gestor)
+        self.client.post(self.url("evaluar"), self.observaciones)
+        self.client.post(self.url("generar"))
+        informe = InformeIdoneidad.objects.get()
+        self.assertEqual(informe.snapshot_formulario, cuestionario.formulario)
+        copia = deepcopy(informe.snapshot_formulario)
+        respuesta = self.client.post(self.url("asignar"), {"formulario_id": "perro-avanzado"})
+        self.assertContains(respuesta, "Confirma el cambio")
+        cuestionario.refresh_from_db()
+        self.assertEqual(cuestionario.respuestas, self.respuestas)
+        self.assertRedirects(self.client.post(self.url("asignar"), {
+            "formulario_id": "perro-avanzado", "confirmar_reasignacion": "on",
+        }), reverse("idoneidad:home"))
+        cuestionario.refresh_from_db()
+        informe.refresh_from_db()
+        self.assertEqual(cuestionario.historial[0]["respuestas"], self.respuestas)
+        self.assertEqual(cuestionario.historial[0]["formulario"], copia)
+        self.assertEqual(informe.snapshot_formulario, copia)
+        self.assertEqual(informe.snapshot_cuestionario, self.respuestas)
+        self.assertFalse(cuestionario.completado)
+        self.assertIsNone(cuestionario.fecha_envio)
+        self.assertEqual(self.client.post(self.url("generar")).status_code, 400)
+        self.assertContains(self.client.get(self.url("asignar")), "Trabajo de 8 a 15")
+        self.solicitud.refresh_from_db()
+        self.assertEqual(self.solicitud.estado, "pendiente")
+
+    def test_reasignar_misma_plantilla_no_borra_las_respuestas(self):
+        cuestionario = self.asignar_cuestionario()
+        self.client.force_login(self.adoptante)
+        self.enviar_respuestas(self.respuestas)
+        resultado = self.asignar_cuestionario()
+        self.assertEqual(resultado.version_asignacion, cuestionario.version_asignacion)
+        self.assertEqual(resultado.respuestas, self.respuestas)
+        self.assertFalse(resultado.historial)
+
+    def test_envio_antiguo_se_rechaza_tras_cambiar_la_asignacion(self):
+        antiguo = self.asignar_cuestionario()
+        actual = self.asignar_cuestionario(nivel=2)
+        self.client.force_login(self.adoptante)
+        respuesta = self.client.post(self.url("cuestionario"), {
+            **self.respuestas_para(actual.formulario), "version_asignacion": antiguo.version_asignacion,
+        })
+        self.assertContains(respuesta, "ha cambiado el formulario")
+        actual.refresh_from_db()
+        self.assertFalse(actual.respuestas)
+
+    def test_editar_catalogo_no_cambia_un_formulario_ya_asignado(self):
+        cuestionario = self.asignar_cuestionario()
+        nueva = deepcopy(cuestionario.formulario)
+        nueva["version"] = 2
+        nueva["preguntas"][0]["etiqueta"] = "Pregunta cambiada en el catálogo"
+        self.client.force_login(self.adoptante)
+        with patch("apps.idoneo.forms.formularios_por_especie", return_value=[nueva]):
+            respuesta = self.client.get(self.url("cuestionario"))
+            self.assertNotContains(respuesta, "Pregunta cambiada")
+            self.assertRedirects(self.enviar_respuestas(self.respuestas), reverse("idoneidad:home"))
+        cuestionario.refresh_from_db()
+        self.assertEqual(cuestionario.formulario["version"], 1)
+
+    def test_cambio_de_especie_bloquea_respuesta_e_informe_incompatibles(self):
+        self.asignar_cuestionario()
+        self.animal.especie = "gato"
+        self.animal.save(update_fields=["especie"])
+        self.client.force_login(self.adoptante)
+        self.assertEqual(self.client.get(self.url("cuestionario")).status_code, 400)
+        self.assertEqual(self.enviar_respuestas(self.respuestas).status_code, 400)
+
+    def test_cuestionarios_anteriores_siguen_editables_y_se_archivan_al_asignar(self):
+        cuestionario, _ = self.crear_entradas()
+        self.client.force_login(self.adoptante)
+        self.assertContains(self.client.get(self.url("cuestionario")), "Trabajo de 8 a 15")
+        self.assertRedirects(self.enviar_respuestas(self.respuestas), reverse("idoneidad:home"))
+        asignado = asignar_formulario(self.solicitud, formularios_por_especie("perro")[0], self.gestor, True)
+        self.assertEqual(asignado.pk, cuestionario.pk)
+        self.assertEqual(asignado.historial[0]["respuestas"], self.respuestas)
+        self.assertEqual(asignado.historial[0]["formulario"], {})
+
+    def test_no_admite_preguntas_duplicadas_ni_campos_reservados(self):
+        for identificador in ("vivienda", "version_asignacion"):
+            plantilla = formularios_por_especie("perro")[0]
+            plantilla["preguntas"][1]["id"] = identificador
+            with self.assertRaises(ImproperlyConfigured):
+                validar_formulario(plantilla)
+
+    def test_asignar_exige_login_y_csrf(self):
+        self.assertRedirects(self.client.get(self.url("asignar")), f"{reverse('login')}?next={self.url('asignar')}")
+        cliente = Client(enforce_csrf_checks=True)
+        cliente.force_login(self.gestor)
+        self.assertEqual(cliente.post(self.url("asignar"), {"formulario_id": "perro-basico"}).status_code, 403)
 
 
 class DatosIdoneoTests(TestCase):
@@ -298,7 +519,7 @@ class DatosIdoneoTests(TestCase):
 class MigracionIdoneoTests(TransactionTestCase):
     def test_conserva_entradas_e_informes_al_migrar_y_revertir(self):
         anterior = [("idoneo", "0001_initial")]
-        actual = [("idoneo", "0002_revision_humana_compatibilidad")]
+        actual = [("idoneo", "0003_formularios_por_especie")]
         ejecutor = MigrationExecutor(connection)
         ejecutor.migrate(anterior)
         try:
@@ -330,10 +551,15 @@ class MigracionIdoneoTests(TransactionTestCase):
             apps = ejecutor.loader.project_state(actual).apps
             guardado = apps.get_model("idoneo", "InformeIdoneidad").objects.get(pk=informe.pk)
             self.assertEqual(guardado.snapshot_cuestionario, copia)
+            self.assertEqual(guardado.snapshot_formulario, {})
             self.assertEqual(guardado.estado, "generado")
             self.assertIsNone(guardado.revisor_id)
             self.assertIsNone(guardado.fecha_revision)
             self.assertEqual(apps.get_model("idoneo", "CuestionarioAdoptante").objects.get(pk=cuestionario.pk).respuestas["horarios"], "Por la tarde")
+            actualizado = apps.get_model("idoneo", "CuestionarioAdoptante").objects.get(pk=cuestionario.pk)
+            self.assertEqual(actualizado.formulario, {})
+            self.assertEqual(actualizado.historial, [])
+            self.assertEqual(actualizado.fecha_envio, cuestionario.fecha_envio)
             self.assertEqual(apps.get_model("idoneo", "EvaluacionComportamiento").objects.get(pk=evaluacion.pk).compatibilidad_ninos, "sin_evaluar")
             ejecutor = MigrationExecutor(connection)
             ejecutor.migrate(anterior)
@@ -341,4 +567,5 @@ class MigracionIdoneoTests(TransactionTestCase):
             self.assertEqual(apps.get_model("idoneo", "InformeIdoneidad").objects.get(pk=informe.pk).snapshot_cuestionario, copia)
             self.assertEqual(apps.get_model("idoneo", "EvaluacionComportamiento").objects.get(pk=evaluacion.pk).observaciones, {"manejo": "Tranquila"})
         finally:
-            MigrationExecutor(connection).migrate(actual)
+            ejecutor = MigrationExecutor(connection)
+            ejecutor.migrate(ejecutor.loader.graph.leaf_nodes())

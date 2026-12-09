@@ -1,0 +1,109 @@
+{
+  "id": "perro-especializado",
+  "version": 1,
+  "especie": "perro",
+  "nombre": "Perros · Especializado",
+  "nivel": 5,
+  "dificultad": "Especializado",
+  "descripcion": "Cuidados continuados y planificación de situaciones complejas.",
+  "preguntas": [
+    {
+      "id": "vivienda",
+      "etiqueta": "¿Cómo es tu vivienda y qué espacio seguro tendrá el perro?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "horarios",
+      "etiqueta": "¿Cuánto tiempo estará acompañado y cómo organizarás sus salidas?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "experiencia",
+      "etiqueta": "¿Qué experiencia tienes cuidando perros?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "convivencia",
+      "etiqueta": "¿Con qué personas y animales convivirá el perro?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "paseos_diarios",
+      "etiqueta": "¿Cuántas salidas diarias puedes organizar?",
+      "tipo": "numero",
+      "obligatoria": true,
+      "minimo": 0,
+      "maximo": 10
+    },
+    {
+      "id": "educacion",
+      "etiqueta": "¿Cómo abordarías el aprendizaje de nuevas rutinas?",
+      "tipo": "opcion",
+      "obligatoria": true,
+      "opciones": [
+        {
+          "valor": "refuerzo",
+          "etiqueta": "Con refuerzo positivo y rutinas"
+        },
+        {
+          "valor": "asesoramiento",
+          "etiqueta": "Con apoyo de un profesional y un plan acordado"
+        },
+        {
+          "valor": "por_definir",
+          "etiqueta": "Necesito orientación para preparar un plan"
+        }
+      ]
+    },
+    {
+      "id": "adaptacion",
+      "etiqueta": "Describe cómo prepararías la primera semana y la presentación a otros animales.",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 1000
+    },
+    {
+      "id": "gastos",
+      "etiqueta": "¿Cómo organizarás los gastos habituales y una urgencia veterinaria?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 1000
+    },
+    {
+      "id": "miedo",
+      "etiqueta": "Si el perro muestra miedo durante un paseo, ¿cómo actuarías y a quién pedirías ayuda?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 1000
+    },
+    {
+      "id": "soledad",
+      "etiqueta": "¿Qué plan seguirías si le cuesta quedarse solo y tus horarios no pueden cambiar?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 1000
+    },
+    {
+      "id": "salud_cronica",
+      "etiqueta": "Si necesita medicación y controles continuados, ¿cómo organizarías su cuidado con el equipo veterinario?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 1000
+    },
+    {
+      "id": "cambios_familiares",
+      "etiqueta": "Describe un plan de cuidado para una mudanza, una hospitalización o un cambio familiar prolongado.",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 1000
+    }
+  ]
+}

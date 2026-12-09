@@ -1,0 +1,39 @@
+{
+  "id": "perro-basico",
+  "version": 1,
+  "especie": "perro",
+  "nombre": "Perros · Básico",
+  "nivel": 1,
+  "dificultad": "Básico",
+  "descripcion": "Entorno, disponibilidad y convivencia.",
+  "preguntas": [
+    {
+      "id": "vivienda",
+      "etiqueta": "¿Cómo es tu vivienda y qué espacio seguro tendrá el perro?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "horarios",
+      "etiqueta": "¿Cuánto tiempo estará acompañado y cómo organizarás sus salidas?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "experiencia",
+      "etiqueta": "¿Qué experiencia tienes cuidando perros?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "convivencia",
+      "etiqueta": "¿Con qué personas y animales convivirá el perro?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    }
+  ]
+}

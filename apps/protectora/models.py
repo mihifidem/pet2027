@@ -1,6 +1,8 @@
 from django.conf import settings
 from django.db import models
 
+from .especies import LONGITUD_CODIGO_ESPECIE, opciones_especie
+
 
 class Protectora(models.Model):
     nombre = models.CharField(max_length=150)
@@ -47,6 +49,8 @@ class MiembroProtectora(models.Model):
 
 class Animal(models.Model):
     class Especie(models.TextChoices):
+        # Constantes anteriores conservadas para fixtures y datos de ejemplo.
+        # Las opciones disponibles se cargan desde datos/especies.json.
         PERRO = "perro", "Perro"
         GATO = "gato", "Gato"
         OTRO = "otro", "Otro"
@@ -82,7 +86,7 @@ class Animal(models.Model):
         Protectora, on_delete=models.CASCADE, related_name="animales"
     )
     nombre = models.CharField(max_length=120)
-    especie = models.CharField(max_length=20, choices=Especie.choices)
+    especie = models.CharField(max_length=LONGITUD_CODIGO_ESPECIE, choices=opciones_especie)
     raza = models.CharField(max_length=120, blank=True, null=True)
     sexo = models.CharField(
         max_length=20, choices=Sexo.choices, default=Sexo.DESCONOCIDO

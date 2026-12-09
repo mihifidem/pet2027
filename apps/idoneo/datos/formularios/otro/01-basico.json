@@ -1,0 +1,39 @@
+{
+  "id": "otro-basico",
+  "version": 1,
+  "especie": "otro",
+  "nombre": "Otros animales · Básico",
+  "nivel": 1,
+  "dificultad": "Básico",
+  "descripcion": "Entorno, disponibilidad y convivencia.",
+  "preguntas": [
+    {
+      "id": "vivienda",
+      "etiqueta": "¿Qué espacio y alojamiento seguro tendrá el animal en tu vivienda?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "horarios",
+      "etiqueta": "¿En qué momentos podrás atender sus necesidades diarias?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "experiencia",
+      "etiqueta": "¿Qué especie concreta quieres adoptar y qué experiencia tienes con ella?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "convivencia",
+      "etiqueta": "¿Con qué personas y animales convivirá y cómo separarás los espacios?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "id": "perro-intermedio",
+  "version": 1,
+  "especie": "perro",
+  "nombre": "Perros · Intermedio",
+  "nivel": 3,
+  "dificultad": "Intermedio",
+  "descripcion": "Adaptación, recursos y planificación de cuidados.",
+  "preguntas": [
+    {
+      "id": "vivienda",
+      "etiqueta": "¿Cómo es tu vivienda y qué espacio seguro tendrá el perro?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "horarios",
+      "etiqueta": "¿Cuánto tiempo estará acompañado y cómo organizarás sus salidas?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "experiencia",
+      "etiqueta": "¿Qué experiencia tienes cuidando perros?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "convivencia",
+      "etiqueta": "¿Con qué personas y animales convivirá el perro?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "paseos_diarios",
+      "etiqueta": "¿Cuántas salidas diarias puedes organizar?",
+      "tipo": "numero",
+      "obligatoria": true,
+      "minimo": 0,
+      "maximo": 10
+    },
+    {
+      "id": "educacion",
+      "etiqueta": "¿Cómo abordarías el aprendizaje de nuevas rutinas?",
+      "tipo": "opcion",
+      "obligatoria": true,
+      "opciones": [
+        {
+          "valor": "refuerzo",
+          "etiqueta": "Con refuerzo positivo y rutinas"
+        },
+        {
+          "valor": "asesoramiento",
+          "etiqueta": "Con apoyo de un profesional y un plan acordado"
+        },
+        {
+          "valor": "por_definir",
+          "etiqueta": "Necesito orientación para preparar un plan"
+        }
+      ]
+    },
+    {
+      "id": "adaptacion",
+      "etiqueta": "Describe cómo prepararías la primera semana y la presentación a otros animales.",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 1000
+    },
+    {
+      "id": "gastos",
+      "etiqueta": "¿Cómo organizarás los gastos habituales y una urgencia veterinaria?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 1000
+    }
+  ]
+}

@@ -1,6 +1,9 @@
 <section>
     <h4>Informe #{{ informe.pk }} · {{ informe.get_estado_display }}</h4>
     <p>Generado el {{ informe.fecha_generacion|date:"d/m/Y H:i" }} · {{ informe.resultado_estructurado.origen }}</p>
+    {% if informe.snapshot_formulario %}
+        <p><strong>{{ informe.snapshot_formulario.nombre }}</strong> · Nivel {{ informe.snapshot_formulario.nivel }} · Versión {{ informe.snapshot_formulario.version }} · Especie: {{ informe.snapshot_formulario.especie }}</p>
+    {% endif %}
     <p><strong>Horario declarado:</strong> {{ informe.resultado_estructurado.horario_declarado }}</p>
     <p><strong>Necesidades observadas:</strong> {{ informe.resultado_estructurado.necesidades_observadas }}</p>
     <p>{{ informe.resultado_estructurado.pregunta }}</p>
@@ -9,8 +12,8 @@
         <p>Cuestionario #{{ informe.cuestionario_id }} · Evaluación #{{ informe.evaluacion_id }}</p>
         <h5>Copia del cuestionario</h5>
         <dl>
-            {% for campo, valor in informe.snapshot_cuestionario.items %}
-                <dt>{{ campo|capfirst }}</dt><dd>{{ valor }}</dd>
+            {% for etiqueta, valor in informe.respuestas_etiquetadas %}
+                <dt>{{ etiqueta }}</dt><dd>{{ valor }}</dd>
             {% endfor %}
         </dl>
         <h5>Copia de la evaluación</h5>

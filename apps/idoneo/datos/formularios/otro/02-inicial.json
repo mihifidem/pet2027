@@ -1,0 +1,67 @@
+{
+  "id": "otro-inicial",
+  "version": 1,
+  "especie": "otro",
+  "nombre": "Otros animales · Inicial",
+  "nivel": 2,
+  "dificultad": "Inicial",
+  "descripcion": "Preparación del hogar y organización de las rutinas.",
+  "preguntas": [
+    {
+      "id": "vivienda",
+      "etiqueta": "¿Qué espacio y alojamiento seguro tendrá el animal en tu vivienda?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "horarios",
+      "etiqueta": "¿En qué momentos podrás atender sus necesidades diarias?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "experiencia",
+      "etiqueta": "¿Qué especie concreta quieres adoptar y qué experiencia tienes con ella?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "convivencia",
+      "etiqueta": "¿Con qué personas y animales convivirá y cómo separarás los espacios?",
+      "tipo": "texto",
+      "obligatoria": true,
+      "max_longitud": 250
+    },
+    {
+      "id": "alojamiento",
+      "etiqueta": "¿En qué estado está el alojamiento adecuado para esta especie?",
+      "tipo": "opcion",
+      "obligatoria": true,
+      "opciones": [
+        {
+          "valor": "preparado",
+          "etiqueta": "Preparado y revisado con la protectora"
+        },
+        {
+          "valor": "adaptar",
+          "etiqueta": "Necesita adaptaciones antes de la llegada"
+        },
+        {
+          "valor": "orientacion",
+          "etiqueta": "Necesito orientación para prepararlo"
+        }
+      ]
+    },
+    {
+      "id": "limpieza_semanal",
+      "etiqueta": "¿Cuántas revisiones o limpiezas del alojamiento puedes organizar por semana?",
+      "tipo": "numero",
+      "obligatoria": true,
+      "minimo": 0,
+      "maximo": 28
+    }
+  ]
+}

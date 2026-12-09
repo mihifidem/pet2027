@@ -1,16 +1,19 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.http import HttpResponseBadRequest
+from django.http import Http404, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.adopciones.models import SolicitudAdopcion
+from apps.protectora.especies import opciones_especie
 
-from .forms import CuestionarioForm, EvaluacionForm, RevisionForm
+from .catalogo import catalogo_especies, formularios_por_especie
+from .forms import AsignacionFormularioForm, CuestionarioForm, EvaluacionForm, RevisionForm
 from .models import CuestionarioAdoptante, EvaluacionComportamiento, InformeIdoneidad
-from .services import generar_informe
+from .services import asignar_formulario, generar_informe
 
 
 @login_required
@@ -29,24 +32,82 @@ def home_app(request):
 
 
 @login_required
+@require_http_methods(["GET"])
+def especies(request, especie=None):
+    nombres = dict(opciones_especie())
+    if especie is not None and especie not in nombres:
+        raise Http404("Especie no disponible")
+    return render(request, "idoneo/especies.html", {
+        "especies": catalogo_especies() if especie is None else [],
+        "especie": nombres.get(especie),
+        "formularios": formularios_por_especie(especie) if especie else [],
+    })
+
+
+@login_required
 @require_http_methods(["GET", "POST"])
-def cuestionario(request, pk):
-    solicitud = get_object_or_404(SolicitudAdopcion, pk=pk, solicitante=request.user)
+@transaction.atomic
+def asignar(request, pk):
+    solicitud = get_object_or_404(
+        SolicitudAdopcion.objects.select_for_update().select_related("animal", "solicitante"),
+        pk=pk, animal__protectora__miembros__usuario=request.user,
+    )
     previo = CuestionarioAdoptante.objects.filter(solicitud=solicitud).first()
-    form = CuestionarioForm(
+    form = AsignacionFormularioForm(
         request.POST if request.method == "POST" else None,
-        initial=previo.respuestas if previo else {},
+        especie=solicitud.animal.especie, previo=previo,
     )
     if request.method == "POST" and form.is_valid():
-        CuestionarioAdoptante.objects.update_or_create(
-            solicitud=solicitud, defaults={"respuestas": form.cleaned_data}
-        )
+        try:
+            asignar_formulario(
+                solicitud, form.cleaned_data["formulario"], request.user,
+                confirmar_reasignacion=form.cleaned_data.get("confirmar_reasignacion", False),
+            )
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            messages.success(request, "Formulario asignado. El solicitante ya puede responderlo.")
+            return redirect("idoneidad:home")
+    return render(request, "idoneo/asignar.html", {
+        "solicitud": solicitud, "previo": previo, "form": form,
+        "formularios": list(form.formularios.values()),
+    })
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def cuestionario(request, pk):
+    solicitud = get_object_or_404(
+        SolicitudAdopcion.objects.select_for_update().select_related("animal"),
+        pk=pk, solicitante=request.user,
+    )
+    previo = CuestionarioAdoptante.objects.filter(solicitud=solicitud).first()
+    if previo is None:
+        return render(request, "idoneo/error.html", {
+            "error": "La protectora todavía no te ha asignado un formulario de idoneidad. Podrás responderlo cuando elija el nivel adecuado.",
+        }, status=400 if request.method == "POST" else 200)
+    if previo.formulario and previo.formulario["especie"] != solicitud.animal.especie:
+        return render(request, "idoneo/error.html", {
+            "error": "La especie del animal ha cambiado. La protectora debe asignar un formulario de su especie actual.",
+        }, status=400)
+    form = CuestionarioForm(
+        request.POST if request.method == "POST" else None,
+        initial=previo.respuestas,
+        formulario=previo.formulario,
+        version_asignacion=previo.version_asignacion,
+    )
+    if request.method == "POST" and form.is_valid():
+        previo.respuestas = form.cleaned_data
+        previo.fecha_envio = timezone.now()
+        previo.save(update_fields=["respuestas", "fecha_envio"])
         messages.success(request, "Cuestionario guardado.")
         return redirect("idoneidad:home")
     return render(request, "idoneo/formulario.html", {
         "titulo": f"Cuestionario de la solicitud #{solicitud.pk}",
         "form": form,
         "boton": "Guardar cuestionario",
+        "formulario": previo.formulario,
     })
 
 
@@ -84,7 +145,8 @@ def evaluar(request, pk):
 @transaction.atomic
 def generar(request, pk):
     solicitud = get_object_or_404(
-        SolicitudAdopcion, pk=pk, animal__protectora__miembros__usuario=request.user
+        SolicitudAdopcion.objects.select_for_update(),
+        pk=pk, animal__protectora__miembros__usuario=request.user,
     )
     cuestionario = CuestionarioAdoptante.objects.filter(solicitud=solicitud).first()
     evaluacion = (
@@ -92,11 +154,14 @@ def generar(request, pk):
         .order_by("-fecha", "-pk")
         .first()
     )
-    if not cuestionario or not evaluacion:
+    if not cuestionario or not cuestionario.completado or not evaluacion:
         return render(request, "idoneo/error.html", {
             "error": "Falta el cuestionario del adoptante o la evaluación de la protectora.",
         }, status=400)
-    generar_informe(solicitud, cuestionario, evaluacion)
+    try:
+        generar_informe(solicitud, cuestionario, evaluacion)
+    except ValidationError as error:
+        return render(request, "idoneo/error.html", {"error": " ".join(error.messages)}, status=400)
     messages.success(request, "Informe generado. Queda pendiente la revisión humana.")
     return redirect("idoneidad:home")
 

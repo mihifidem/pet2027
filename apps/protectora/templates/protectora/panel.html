@@ -21,6 +21,7 @@
                 <a class="button button-secondary" href="{% url 'protectora:editar_protectora' centro.pk %}">Editar protectora</a>
                 <a class="button button-secondary" href="{% url 'protectora:miembros' centro.pk %}">Gestionar miembros</a>
                 <a class="button button-secondary" href="{% url 'adopciones:solicitudes_protectora' centro.pk %}">Solicitudes de adopción</a>
+                <a class="button button-secondary" href="{% url 'idoneidad:especies' %}">Formularios de idoneidad por especie</a>
             </div>
             <div class="card-list">
                 {% for a in centro.animales.all %}

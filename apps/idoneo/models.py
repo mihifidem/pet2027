@@ -10,8 +10,28 @@ class CuestionarioAdoptante(models.Model):
         on_delete=models.CASCADE,
         related_name="cuestionario_idoneidad",
     )
+    # Django crea solicitud_id; declaro su tipo para que el editor lo reconozca.
+    solicitud_id: int
+    formulario = models.JSONField(default=dict, blank=True)
+    asignado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="cuestionarios_idoneidad_asignados",
+    )
+    fecha_asignacion = models.DateTimeField(null=True, blank=True)
+    historial = models.JSONField(default=list, blank=True)
     respuestas = models.JSONField(default=dict)
-    fecha_envio = models.DateTimeField(auto_now_add=True)
+    fecha_envio = models.DateTimeField(null=True, blank=True)
+
+    @property
+    def completado(self):
+        return bool(self.respuestas)
+
+    @property
+    def version_asignacion(self):
+        return self.fecha_asignacion.isoformat() if self.fecha_asignacion else ""
 
     def __str__(self):
         return f"Cuestionario solicitud #{self.solicitud_id}"
@@ -58,6 +78,7 @@ class InformeIdoneidad(models.Model):
         on_delete=models.CASCADE,
         related_name="informes_idoneidad",
     )
+    solicitud_id: int
     cuestionario = models.ForeignKey(
         CuestionarioAdoptante, on_delete=models.PROTECT, related_name="informes"
     )
@@ -65,6 +86,7 @@ class InformeIdoneidad(models.Model):
         EvaluacionComportamiento, on_delete=models.PROTECT, related_name="informes"
     )
     snapshot_cuestionario = models.JSONField(default=dict)
+    snapshot_formulario = models.JSONField(default=dict, blank=True)
     snapshot_evaluacion = models.JSONField(default=dict)
     resultado_estructurado = models.JSONField(default=dict)
     estado = models.CharField(
@@ -80,6 +102,16 @@ class InformeIdoneidad(models.Model):
     )
     fecha_revision = models.DateTimeField(null=True, blank=True)
     observaciones_revision = models.TextField(blank=True)
+
+    @property
+    def respuestas_etiquetadas(self):
+        preguntas = {p["id"]: p for p in self.snapshot_formulario.get("preguntas", [])}
+        resultado = []
+        for campo, valor in self.snapshot_cuestionario.items():
+            pregunta = preguntas.get(campo, {})
+            opciones = {o["valor"]: o["etiqueta"] for o in pregunta.get("opciones", [])}
+            resultado.append((pregunta.get("etiqueta", campo.capitalize()), opciones.get(str(valor), valor)))
+        return resultado
 
     def __str__(self):
         return f"Informe idoneidad #{self.pk} - Solicitud #{self.solicitud_id}"

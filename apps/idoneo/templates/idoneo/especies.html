@@ -1,0 +1,18 @@
+{% extends "idoneo/base.html" %}
+
+{% block contenido %}
+<h1>Formularios de idoneidad{% if especie %}: {{ especie }}{% endif %}</h1>
+<p>La protectora elige la dificultad adecuada para cada solicitante desde su expediente de adopción.</p>
+{% if especie %}
+    <p><a href="{% url 'idoneidad:especies' %}">Ver todas las especies</a> · <a href="{% url 'adopciones:inicio' %}">Ir a los expedientes</a></p>
+    {% include "idoneo/lista_formularios.html" %}
+{% else %}
+    {% for item in especies %}
+        <article class="card">
+            <h2>{{ item.nombre }}</h2>
+            <p>{{ item.formularios|length }} formularios disponibles. Consulta sus niveles de dificultad.</p>
+            <a href="{% url 'idoneidad:formularios_especie' item.id %}">Ver formularios de {{ item.nombre|lower }}</a>
+        </article>
+    {% endfor %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "idoneo/base.html" %}
+
+{% block contenido %}
+<h1>Elegir formulario de idoneidad</h1>
+<p>Solicitud #{{ solicitud.pk }} · {{ solicitud.solicitante.username }} · {{ solicitud.animal.nombre }} ({{ solicitud.animal.get_especie_display }})</p>
+<p>Selecciona la dificultad que consideres adecuada para este solicitante. Puedes consultar las preguntas antes de asignarlo.</p>
+{% include "idoneo/datos_formulario.html" with cuestionario=previo %}
+{% if previo.completado %}<p>Al cambiar de formulario se conservarán las respuestas anteriores en el historial y el solicitante tendrá que responder el nuevo. Los informes ya generados conservan su contenido.</p>{% endif %}
+{% if formularios %}
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Asignar formulario al solicitante</button>
+</form>
+{% endif %}
+{% if previo.historial %}
+<details>
+    <summary>Consultar asignaciones y respuestas anteriores ({{ previo.historial|length }})</summary>
+    {% for registro in previo.historial %}
+        <section>
+            <h2>{{ registro.formulario.nombre|default:"Cuestionario anterior al catálogo" }}</h2>
+            <p>Enviado: {{ registro.fecha_envio|default:"Sin responder" }}</p>
+            <dl>{% for campo, valor in registro.respuestas.items %}<dt>{{ campo|capfirst }}</dt><dd>{{ valor }}</dd>{% empty %}<dd>No se enviaron respuestas.</dd>{% endfor %}</dl>
+        </section>
+    {% endfor %}
+</details>
+{% endif %}
+{% include "idoneo/lista_formularios.html" %}
+<p><a href="{% url 'idoneidad:home' %}">Volver a Idóneo</a></p>
+{% endblock %}

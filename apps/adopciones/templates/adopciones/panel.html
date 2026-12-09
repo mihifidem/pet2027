@@ -10,8 +10,12 @@
 <h1>Mis solicitudes</h1>
 {% endif %}
 {% for s in mias %}
-<p>{{ s }} · {{ s.mensaje }} · <a href="{% url 'idoneidad:cuestionario' s.pk %}">Cuestionario</a>
-</p>
+<p>{{ s }} · {{ s.mensaje }}</p>
+{% if s.cuestionario_idoneidad %}
+{% include "idoneo/datos_formulario.html" with cuestionario=s.cuestionario_idoneidad %}
+<p>{% if s.cuestionario_idoneidad.completado %}Cuestionario completado.{% else %}Formulario pendiente de responder.{% endif %}
+<a href="{% url 'idoneidad:cuestionario' s.pk %}">Completar o editar cuestionario</a></p>
+{% else %}<p>Pendiente de que la protectora asigne un formulario de idoneidad.</p>{% endif %}
 {% if s.estado == 'pendiente' or s.estado == 'en_revision' %}
 <form method="post" action="{% url 'adopciones:cambiar' s.pk 'retirada' %}">{% csrf_token %}<button>Retirar</button>
 </form>
@@ -21,6 +25,9 @@
 <h2>Expedientes de mi protectora</h2>
 {% for s in gestion %}
 <p>{{ s }} · {{ s.mensaje }}</p><a href="{% url 'idoneidad:evaluar' s.pk %}">Evaluar comportamiento</a>
+{% include "idoneo/datos_formulario.html" with cuestionario=s.cuestionario_idoneidad %}
+<p>{% if s.cuestionario_idoneidad.completado %}Cuestionario completado.{% elif s.cuestionario_idoneidad %}Pendiente de respuesta del solicitante.{% else %}Sin formulario asignado.{% endif %}</p>
+<p><a href="{% url 'idoneidad:asignar' s.pk %}">Elegir o cambiar formulario de idoneidad</a> · <a href="{% url 'idoneidad:home' %}">Consultar informes de idoneidad</a></p>
 
 {% if s.estado == 'pendiente' %}
 <form method="post" action="{% url 'adopciones:cambiar' s.pk 'en_revision' %}">{% csrf_token %}<button>en_revision</button>

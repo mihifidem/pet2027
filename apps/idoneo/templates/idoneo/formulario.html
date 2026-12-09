@@ -2,6 +2,10 @@
 
 {% block contenido %}
 <h1>{{ titulo }}</h1>
+{% if formulario %}
+<p><strong>{{ formulario.nombre }}</strong> · Nivel {{ formulario.nivel }} · Versión {{ formulario.version }}</p>
+<p>{{ formulario.descripcion }}</p>
+{% endif %}
 {% if informe %}{% include "idoneo/informe.html" %}{% endif %}
 <form method="post">
     {% csrf_token %}

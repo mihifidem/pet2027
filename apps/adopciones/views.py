@@ -13,7 +13,7 @@ from .models import Adopcion, CambioEstadoSolicitud, SolicitudAdopcion
 def inicio(request, entidad=None):
     centro = None
     solicitudes = SolicitudAdopcion.objects.select_related(
-        "animal", "animal__protectora", "solicitante"
+        "animal", "animal__protectora", "solicitante", "cuestionario_idoneidad"
     )
     if entidad is not None:
         centro = get_object_or_404(

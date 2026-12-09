@@ -1,0 +1,8 @@
+{% if cuestionario %}
+    {% if cuestionario.formulario %}
+        <p><strong>{{ cuestionario.formulario.nombre }}</strong> · Nivel {{ cuestionario.formulario.nivel }} · Versión {{ cuestionario.formulario.version }}</p>
+    {% else %}
+        <p>Cuestionario anterior al catálogo de especies.</p>
+    {% endif %}
+    {% if cuestionario.historial %}<p>Asignaciones anteriores conservadas en el historial: {{ cuestionario.historial|length }}.</p>{% endif %}
+{% endif %}

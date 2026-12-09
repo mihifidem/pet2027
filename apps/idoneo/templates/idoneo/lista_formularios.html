@@ -1,0 +1,19 @@
+{% for plantilla in formularios %}
+    <article class="card">
+        <h2>Nivel {{ plantilla.nivel }} · {{ plantilla.dificultad }}</h2>
+        <p>{{ plantilla.descripcion }}</p>
+        <p>{{ plantilla.preguntas|length }} preguntas · {{ plantilla.nombre }}</p>
+        <details>
+            <summary>Consultar las preguntas</summary>
+            <ol>
+                {% for pregunta in plantilla.preguntas %}
+                    <li>{{ pregunta.etiqueta }}{% if pregunta.obligatoria %} <strong>(obligatoria)</strong>{% endif %}
+                        {% if pregunta.opciones %}<ul>{% for opcion in pregunta.opciones %}<li>{{ opcion.etiqueta }}</li>{% endfor %}</ul>{% endif %}
+                    </li>
+                {% endfor %}
+            </ol>
+        </details>
+    </article>
+{% empty %}
+    <p>No hay formularios disponibles para esta especie.</p>
+{% endfor %}

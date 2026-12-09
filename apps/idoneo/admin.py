@@ -5,9 +5,12 @@ from .models import CuestionarioAdoptante, EvaluacionComportamiento, InformeIdon
 
 @admin.register(CuestionarioAdoptante)
 class CuestionarioAdoptanteAdmin(admin.ModelAdmin):
-    list_display = ("solicitud", "fecha_envio")
+    list_display = ("solicitud", "asignado_por", "fecha_asignacion", "fecha_envio")
     search_fields = ("solicitud__animal__nombre", "solicitud__solicitante__username")
-    readonly_fields = ("fecha_envio",)
+    readonly_fields = ("solicitud", "formulario", "asignado_por", "fecha_asignacion", "historial", "respuestas", "fecha_envio")
+
+    def has_add_permission(self, request):
+        return False
 
 
 @admin.register(EvaluacionComportamiento)
@@ -26,6 +29,7 @@ class InformeIdoneidadAdmin(admin.ModelAdmin):
     # El informe se genera y revisa desde la app; el admin permite consultar el historial.
     readonly_fields = (
         "solicitud", "cuestionario", "evaluacion", "snapshot_cuestionario",
+        "snapshot_formulario",
         "snapshot_evaluacion", "resultado_estructurado",
         "estado", "fecha_generacion", "revisor", "fecha_revision", "observaciones_revision",
     )
