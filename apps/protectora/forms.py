@@ -42,6 +42,7 @@ class AnimalForm(forms.ModelForm):
             "descripcion",
             "sexo",
             "raza",
+            "fecha_nacimiento_estimada",
             "compatibilidad_ninos",
             "compatibilidad_animales",
         ]
